@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فهم قوانين نيوتن بطريقة بسيطة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-color: #ffffff;
+            --accent-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 30px;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon { font-size: 1.8em; }
+
+        .logo-text {
+            font-size: 1.3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-back-btn {
+            padding: 10px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, #a5b4fc, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .progress-label {
+            font-weight: 700;
+            font-size: 1.1rem;
+            white-space: nowrap;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #ec4899, var(--success-color));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        /* Law Selection */
+        .law-selection {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .law-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .law-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-color);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .law-card.active {
+            border-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .law-card.completed {
+            border-color: var(--success-color);
+        }
+
+        .law-card.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 30px;
+            height: 30px;
+            background: var(--success-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .law-number {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .law-card:nth-child(1) .law-number { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .law-card:nth-child(2) .law-number { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .law-card:nth-child(3) .law-number { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        .law-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .law-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95rem;
+        }
+
+        /* Experiment Container */
+        .experiment-container {
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .experiment-container.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Experiment Card */
+        .experiment-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            overflow: hidden;
+        }
+
+        .experiment-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .experiment-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .law-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .law-badge.law1 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .law-badge.law2 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .law-badge.law3 { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        .law-formula {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .experiment-body {
+            padding: 30px;
+        }
+
+        /* Simulation Area */
+        .simulation-area {
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: 3px solid var(--glass-border);
+            cursor: default;
+        }
+
+        /* Interactive Hint */
+        .interaction-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px 40px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 100;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .interaction-hint.hidden {
+            opacity: 0;
+        }
+
+        .interaction-hint .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .interaction-hint p {
+            font-size: 1.1rem;
+            color: var(--warning-color);
+        }
+
+        /* Ground/Surface */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(180deg, #4a5568, #2d3748);
+            border-top: 4px solid #718096;
+        }
+
+        .ground::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 50px,
+                rgba(255,255,255,0.1) 50px,
+                rgba(255,255,255,0.1) 52px
+            );
+        }
+
+        /* Ruler */
+        .ruler {
+            position: absolute;
+            bottom: 60px;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .ruler-mark {
+            position: absolute;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .ruler-mark.major {
+            height: 15px;
+        }
+
+        .ruler-mark.minor {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .ruler-label {
+            position: absolute;
+            bottom: 18px;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.6);
+            transform: translateX(-50%);
+        }
+
+        /* Physics Objects */
+        .physics-object {
+            position: absolute;
+            cursor: grab;
+            transition: box-shadow 0.3s, transform 0.1s;
+            z-index: 10;
+        }
+
+        .physics-object:hover {
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.6);
+        }
+
+        .physics-object.dragging {
+            cursor: grabbing;
+            z-index: 100;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .physics-object.box {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4),
+                        inset 0 2px 10px rgba(255,255,255,0.2);
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        /* تصميم العربات المحسّن */
+        .physics-object.cart {
+            width: 120px;
+            height: 70px;
+            background: linear-gradient(180deg, #10b981 0%, #059669 50%, #047857 100%);
+            border-radius: 15px 15px 8px 8px;
+            position: absolute;
+            box-shadow: 
+                0 10px 30px rgba(16, 185, 129, 0.5),
+                inset 0 2px 10px rgba(255,255,255,0.3),
+                inset 0 -5px 15px rgba(0,0,0,0.2);
+            border: 3px solid rgba(255,255,255,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .physics-object.cart.cart-b {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+            box-shadow: 
+                0 10px 30px rgba(245, 158, 11, 0.5),
+                inset 0 2px 10px rgba(255,255,255,0.3),
+                inset 0 -5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* العجلات */
+        .physics-object.cart::before,
+        .physics-object.cart::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(145deg, #4b5563, #1f2937);
+            border-radius: 50%;
+            border: 3px solid #6b7280;
+            box-shadow: 
+                inset 0 2px 4px rgba(255,255,255,0.2),
+                0 4px 8px rgba(0,0,0,0.4);
+        }
+
+        .physics-object.cart::before { 
+            left: 15px; 
+        }
+
+        .physics-object.cart::after { 
+            right: 15px; 
+        }
+
+        /* تسمية العربة */
+        .cart-label {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 
+                0 2px 4px rgba(0,0,0,0.5),
+                0 0 10px rgba(255,255,255,0.3);
+            z-index: 5;
+            letter-spacing: 2px;
+        }
+
+        /* Hand/Finger Indicator */
+        .hand-indicator {
+            position: absolute;
+            font-size: 2.5rem;
+            pointer-events: none;
+            z-index: 200;
+            transition: transform 0.1s;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+            display: none;
+        }
+
+        .hand-indicator.active {
+            display: block;
+            animation: handPush 0.3s ease;
+        }
+
+        @keyframes handPush {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Force Arrow */
+        .force-arrow {
+            position: absolute;
+            height: 12px;
+            background: linear-gradient(90deg, var(--danger-color), #fca5a5);
+            border-radius: 6px;
+            display: none;
+            align-items: center;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .force-arrow.reaction {
+            background: linear-gradient(90deg, #60a5fa, var(--info-color));
+        }
+
+        .force-arrow::before {
+            content: '';
+            position: absolute;
+            right: -20px;
+            border: 12px solid transparent;
+            border-left-color: #fca5a5;
+        }
+
+        .force-arrow.reaction::before {
+            left: -20px;
+            right: auto;
+            border-left-color: transparent;
+            border-right-color: #60a5fa;
+        }
+
+        .force-arrow.active {
+            display: flex;
+            animation: arrowGrow 0.3s ease-out;
+        }
+
+        @keyframes arrowGrow {
+            from { transform: scaleX(0); opacity: 0; }
+            to { transform: scaleX(1); opacity: 1; }
+        }
+
+        .force-label {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            font-weight: 700;
+        }
+
+        /* Velocity/Info Display */
+        .info-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 15px 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            min-width: 150px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--success-color);
+        }
+
+        /* Status Display */
+        .status-display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 15px 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            max-width: 250px;
+        }
+
+        .status-text {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .status-text .highlight {
+            color: var(--warning-color);
+            font-weight: 700;
+        }
+
+        /* Drag Zone Indicator */
+        .drag-zone {
+            position: absolute;
+            border: 3px dashed var(--accent-color);
+            border-radius: 15px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .drag-zone.active {
+            opacity: 0.5;
+            animation: pulse 1s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .control-group {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .control-group h4 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instruction-text {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .instruction-text .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .instruction-text .step:last-child {
+            margin-bottom: 0;
+        }
+
+        .instruction-text .step-num {
+            background: var(--accent-color);
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        /* Slider */
+        .slider-container {
+            margin-bottom: 15px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .slider-value {
+            background: var(--accent-color);
+            padding: 3px 12px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .custom-slider {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+            transition: transform 0.2s;
+        }
+
+        .custom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .action-btn.success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid var(--glass-border);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Observation Box */
+        .observation-box {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1));
+            border: 2px solid var(--warning-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .observation-box h4 {
+            color: var(--warning-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .observation-content {
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        .key-point {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.2);
+            padding: 3px 12px;
+            border-radius: 8px;
+            margin: 3px;
+        }
+
+        /* Conclusion Box */
+        .conclusion-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            border: 2px solid var(--success-color);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .conclusion-box.visible {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .conclusion-box h4 {
+            color: var(--success-color);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .conclusion-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            background: rgba(0,0,0,0.2);
+            padding: 15px 20px;
+            border-radius: 12px;
+        }
+
+        /* Completion Screen */
+        .completion-screen {
+            display: none;
+            text-align: center;
+            padding: 60px 40px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+        }
+
+        .completion-screen.active {
+            display: block;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .trophy-container {
+            font-size: 6rem;
+            margin-bottom: 30px;
+            animation: bounce 1s ease infinite;
+        }
+
+        .completion-screen h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .completion-screen p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 30px;
+        }
+
+        .laws-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .law-summary-card {
+            background: rgba(0,0,0,0.3);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .law-summary-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .law-summary-card p {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.7);
+            margin: 0;
+        }
+
+        /* Sound Button */
+        .sound-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--glass-border);
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .law-selection, .laws-summary {
+                grid-template-columns: 1fr;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+            .simulation-area {
+                height: 350px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="notification" id="notification"></div>
+    <button class="sound-btn" id="soundBtn">🔊</button>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🔬</span>
+                <span class="logo-text">مختبر العلوم</span>
+            </a>
+            <a href="index.html" class="nav-back-btn">
+                <span>⬅️</span>
+                العودة للرئيسية
+            </a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <header class="page-header">
+            <h1>🚀 فهم قوانين نيوتن بطريقة بسيطة</h1>
+            <p>تفاعل مع الأجسام مباشرة لفهم قوانين الحركة!</p>
+        </header>
+
+        <!-- Progress Section -->
+        <div class="progress-section">
+            <span class="progress-label">📊 التقدم:</span>
+            <div class="progress-track">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <span class="progress-text" id="progressText">0/3</span>
+        </div>
+
+        <!-- Law Selection -->
+        <div class="law-selection" id="lawSelection">
+            <div class="law-card" data-law="1" onclick="selectLaw(1)">
+                <div class="law-number">1</div>
+                <div class="law-title">قانون نيوتن الأول</div>
+                <div class="law-subtitle">قانون القصور الذاتي</div>
+            </div>
+            <div class="law-card" data-law="2" onclick="selectLaw(2)">
+                <div class="law-number">2</div>
+                <div class="law-title">قانون نيوتن الثاني</div>
+                <div class="law-subtitle">العلاقة بين القوة والتسارع</div>
+            </div>
+            <div class="law-card" data-law="3" onclick="selectLaw(3)">
+                <div class="law-number">3</div>
+                <div class="law-title">قانون نيوتن الثالث</div>
+                <div class="law-subtitle">الفعل ورد الفعل</div>
+            </div>
+        </div>
+
+        <!-- ==================== LAW 1: INERTIA ==================== -->
+        <div class="experiment-container" id="law1Container">
+            <div class="experiment-card">
+                <div class="experiment-header">
+                    <h2>
+                        <span class="law-badge law1">القانون الأول</span>
+                        قانون القصور الذاتي
+                    </h2>
+                    <p>يبقى الجسم على حالته من السكون أو الحركة المنتظمة ما لم تؤثر عليه قوة خارجية</p>
+                </div>
+                
+                <div class="experiment-body">
+                    <!-- Simulation Area -->
+                    <div class="simulation-area" id="sim1">
+                        <div class="ground"></div>
+                        
+                        <!-- Ruler -->
+                        <div class="ruler" id="ruler1"></div>
+                        
+                        <!-- Interactive Hint -->
+                        <div class="interaction-hint" id="hint1">
+                            <div class="icon">👆</div>
+                            <p>اسحب الصندوق أو ادفعه بالنقر عليه!</p>
+                        </div>
+                        
+                        <!-- The Box -->
+                        <div class="physics-object box" id="object1" style="bottom: 85px; left: 150px;">
+                            📦
+                        </div>
+                        
+                        <!-- Force Arrow -->
+                        <div class="force-arrow" id="forceArrow1">
+                            <span class="force-label">قوة الدفع</span>
+                        </div>
+                        
+                        <!-- Hand Indicator -->
+                        <div class="hand-indicator" id="hand1">👆</div>
+                        
+                        <!-- Status Display -->
+                        <div class="status-display">
+                            <div class="status-text" id="status1">
+                                🔵 الجسم ساكن<br>
+                                <span class="highlight">ادفعه لتحريكه!</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Info Display -->
+                        <div class="info-display">
+                            <div class="info-row">
+                                <span class="info-label">السرعة:</span>
+                                <span class="info-value" id="velocity1">0 m/s</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">الحالة:</span>
+                                <span class="info-value" id="state1" style="color: var(--info-color);">ساكن</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="controls-panel">
+                        <div class="control-group">
+                            <h4>📋 التعليمات</h4>
+                            <div class="instruction-text">
+                                <div class="step">
+                                    <span class="step-num">1</span>
+                                    <span>اضغط على الصندوق واسحبه ثم أفلته بسرعة</span>
+                                </div>
+                                <div class="step">
+                                    <span class="step-num">2</span>
+                                    <span>لاحظ أن الجسم يستمر بالحركة!</span>
+                                </div>
+                                <div class="step">
+                                    <span class="step-num">3</span>
+                                    <span>جرب تفعيل الاحتكاك ولاحظ الفرق</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <h4>⚙️ الإعدادات</h4>
+                            <div class="slider-container">
+                                <div class="slider-header">
+                                    <span>🔄 الاحتكاك</span>
+                                    <span class="slider-value" id="friction1Value">0%</span>
+                                </div>
+                                <input type="range" class="custom-slider" id="friction1Slider" 
+                                       min="0" max="100" value="0" oninput="updateFriction1()">
+                            </div>
+                            <div class="action-buttons">
+                                <button class="action-btn secondary" onclick="resetLaw1()">
+                                    🔄 إعادة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Observation -->
+                    <div class="observation-box">
+                        <h4>🔍 ماذا تلاحظ؟</h4>
+                        <div class="observation-content" id="observation1">
+                            <span class="key-point">الجسم لا يتحرك من تلقاء نفسه</span><br>
+                            • عند دفعه يتحرك ويستمر بالحركة (بدون احتكاك)<br>
+                            • الاحتكاك يبطئ الحركة ويوقفها تدريجياً
+                        </div>
+                    </div>
+
+                    <!-- Conclusion -->
+                    <div class="conclusion-box" id="conclusion1">
+                        <h4>✅ الخلاصة</h4>
+                        <div class="conclusion-text">
+                            <strong>الجسم لا يغير حالته من تلقاء نفسه!</strong><br>
+                            يحتاج لقوة خارجية ليبدأ الحركة أو يتوقف.
+                        </div>
+                    </div>
+
+                    <!-- Footer Buttons -->
+                    <div class="action-buttons" style="margin-top: 25px;">
+                        <button class="action-btn secondary" onclick="goToSelection()">
+                            🔙 العودة
+                        </button>
+                        <button class="action-btn success" id="completeLaw1Btn" onclick="completeLaw(1)" disabled>
+                            ✅ فهمت! التالي
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== LAW 2: F = ma ==================== -->
+        <div class="experiment-container" id="law2Container">
+            <div class="experiment-card">
+                <div class="experiment-header">
+                    <h2>
+                        <span class="law-badge law2">القانون الثاني</span>
+                        العلاقة بين القوة والتسارع
+                    </h2>
+                    <p>يتناسب تسارع الجسم طردياً مع القوة المؤثرة، وعكسياً مع كتلته</p>
+                    <div class="law-formula">F = m × a</div>
+                </div>
+                
+                <div class="experiment-body">
+                    <!-- Simulation Area -->
+                    <div class="simulation-area" id="sim2">
+                        <div class="ground"></div>
+                        <div class="ruler" id="ruler2"></div>
+                        
+                        <!-- Hint -->
+                        <div class="interaction-hint" id="hint2">
+                            <div class="icon">👆</div>
+                            <p>ادفع الصندوق وغيّر القوة والكتلة!</p>
+                        </div>
+                        
+                        <!-- The Box -->
+                        <div class="physics-object box" id="object2" style="bottom: 85px; left: 100px;">
+                            📦
+                        </div>
+                        
+                        <!-- Force Arrow -->
+                        <div class="force-arrow" id="forceArrow2">
+                            <span class="force-label" id="forceLabel2">F = 50N</span>
+                        </div>
+                        
+                        <!-- Hand -->
+                        <div class="hand-indicator" id="hand2">👆</div>
+                        
+                        <!-- Status -->
+                        <div class="status-display">
+                            <div class="status-text" id="status2">
+                                ⚙️ اضبط القوة والكتلة<br>
+                                <span class="highlight">ثم ادفع الصندوق!</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Info -->
+                        <div class="info-display">
+                            <div class="info-row">
+                                <span class="info-label">القوة:</span>
+                                <span class="info-value" id="forceDisplay2">50 N</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">الكتلة:</span>
+                                <span class="info-value" id="massDisplay2" style="color: var(--warning-color);">10 kg</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">التسارع:</span>
+                                <span class="info-value" id="acceleration2">5 m/s²</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="controls-panel">
+                        <div class="control-group">
+                            <h4>💪 التحكم بالقوة</h4>
+                            <div class="slider-container">
+                                <div class="slider-header">
+                                    <span>مقدار القوة</span>
+                                    <span class="slider-value" id="force2Value">50 N</span>
+                                </div>
+                                <input type="range" class="custom-slider" id="force2Slider" 
+                                       min="10" max="100" value="50" oninput="updateLaw2()">
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <h4>⚖️ التحكم بالكتلة</h4>
+                            <div class="slider-container">
+                                <div class="slider-header">
+                                    <span>كتلة الجسم</span>
+                                    <span class="slider-value" id="mass2Value">10 kg</span>
+                                </div>
+                                <input type="range" class="custom-slider" id="mass2Slider" 
+                                       min="5" max="50" value="10" oninput="updateLaw2()">
+                            </div>
+                            <div class="action-buttons">
+                                <button class="action-btn secondary" onclick="resetLaw2()">
+                                    🔄 إعادة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Observation -->
+                    <div class="observation-box">
+                        <h4>🔍 ماذا تلاحظ؟</h4>
+                        <div class="observation-content" id="observation2">
+                            <span class="key-point">التسارع = القوة ÷ الكتلة</span><br>
+                            • زيادة القوة ← زيادة التسارع<br>
+                            • زيادة الكتلة ← قلة التسارع
+                        </div>
+                    </div>
+
+                    <!-- Conclusion -->
+                    <div class="conclusion-box" id="conclusion2">
+                        <h4>✅ الخلاصة</h4>
+                        <div class="conclusion-text">
+                            <strong>تسارع الجسم يعتمد على القوة والكتلة!</strong><br>
+                            a = F / m
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="action-buttons" style="margin-top: 25px;">
+                        <button class="action-btn secondary" onclick="goToSelection()">
+                            🔙 العودة
+                        </button>
+                        <button class="action-btn success" id="completeLaw2Btn" onclick="completeLaw(2)" disabled>
+                            ✅ فهمت! التالي
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== LAW 3: ACTION-REACTION ==================== -->
+        <div class="experiment-container" id="law3Container">
+            <div class="experiment-card">
+                <div class="experiment-header">
+                    <h2>
+                        <span class="law-badge law3">القانون الثالث</span>
+                        الفعل ورد الفعل
+                    </h2>
+                    <p>لكل فعل رد فعل مساوٍ له في المقدار ومعاكس له في الاتجاه</p>
+                </div>
+                
+                <div class="experiment-body">
+                    <!-- Simulation Area -->
+                    <div class="simulation-area" id="sim3">
+                        <div class="ground"></div>
+                        
+                        <!-- Hint -->
+                        <div class="interaction-hint" id="hint3">
+                            <div class="icon">👆</div>
+                            <p>اسحب العربة A نحو العربة B!</p>
+                        </div>
+                        
+                        <!-- Cart A - العربة الخضراء -->
+                        <div class="physics-object cart" id="cart1" style="bottom: 100px; left: 120px;">
+                            <span class="cart-label">A</span>
+                        </div>
+                        
+                        <!-- Cart B - العربة البرتقالية -->
+                        <div class="physics-object cart cart-b" id="cart2" style="bottom: 100px; left: 380px;">
+                            <span class="cart-label">B</span>
+                        </div>
+                        
+                        <!-- Force Arrows -->
+                        <div class="force-arrow" id="actionArrow">
+                            <span class="force-label">الفعل ➡️</span>
+                        </div>
+                        <div class="force-arrow reaction" id="reactionArrow">
+                            <span class="force-label">⬅️ رد الفعل</span>
+                        </div>
+                        
+                        <!-- Status -->
+                        <div class="status-display">
+                            <div class="status-text" id="status3">
+                                🔵 العربتان ساكنتان<br>
+                                <span class="highlight">اسحب A نحو B!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="controls-panel">
+                        <div class="control-group">
+                            <h4>📋 التعليمات</h4>
+                            <div class="instruction-text">
+                                <div class="step">
+                                    <span class="step-num">1</span>
+                                    <span>اسحب العربة A (الخضراء) نحو B</span>
+                                </div>
+                                <div class="step">
+                                    <span class="step-num">2</span>
+                                    <span>أفلتها عندما تقترب من B</span>
+                                </div>
+                                <div class="step">
+                                    <span class="step-num">3</span>
+                                    <span>راقب التصادم ورد الفعل!</span>
+                                </div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="action-btn secondary" onclick="resetLaw3()">
+                                    🔄 إعادة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Observation -->
+                    <div class="observation-box">
+                        <h4>🔍 ماذا تلاحظ؟</h4>
+                        <div class="observation-content" id="observation3">
+                            <span class="key-point">عند التصادم...</span><br>
+                            • 🔴 A تدفع B للأمام (الفعل)<br>
+                            • 🔵 B تدفع A للخلف (رد الفعل)<br>
+                            • القوتان متساويتان ومتعاكستان!
+                        </div>
+                    </div>
+
+                    <!-- Conclusion -->
+                    <div class="conclusion-box" id="conclusion3">
+                        <h4>✅ الخلاصة</h4>
+                        <div class="conclusion-text">
+                            <strong>لكل فعل رد فعل مساوٍ ومعاكس!</strong><br>
+                            القوى دائماً تأتي في أزواج.
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="action-buttons" style="margin-top: 25px;">
+                        <button class="action-btn secondary" onclick="goToSelection()">
+                            🔙 العودة
+                        </button>
+                        <button class="action-btn success" id="completeLaw3Btn" onclick="completeLaw(3)" disabled>
+                            ✅ فهمت! إنهاء
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== COMPLETION SCREEN ==================== -->
+        <div class="completion-screen" id="completionScreen">
+            <div class="trophy-container">🏆</div>
+            <h2>مبروك! أتقنت قوانين نيوتن!</h2>
+            <p>لقد تفاعلت مع الأجسام وفهمت قوانين الحركة</p>
+            
+            <div class="laws-summary">
+                <div class="law-summary-card">
+                    <h4>🔵 القانون الأول</h4>
+                    <p>الجسم يبقى على حالته ما لم تؤثر عليه قوة خارجية</p>
+                </div>
+                <div class="law-summary-card">
+                    <h4>🟡 القانون الثاني</h4>
+                    <p>F = m × a<br>التسارع يتناسب مع القوة وعكسياً مع الكتلة</p>
+                </div>
+                <div class="law-summary-card">
+                    <h4>🔴 القانون الثالث</h4>
+                    <p>لكل فعل رد فعل مساوٍ ومعاكس</p>
+                </div>
+            </div>
+            
+            <button class="action-btn primary" onclick="restartAll()" style="padding: 20px 50px; font-size: 1.3rem;">
+                🔄 ابدأ من جديد
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // Sound System
+        // ========================================
+        class SoundSystem {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+
+            play(type) {
+                if (this.muted) return;
+                this.init();
+                const c = this.ctx, t = c.currentTime;
+
+                const sounds = {
+                    click: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = 600; o.type = 'sine';
+                        g.gain.setValueAtTime(0.1, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+                        o.start(t); o.stop(t + 0.1);
+                    },
+                    grab: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = 300; o.type = 'sine';
+                        g.gain.setValueAtTime(0.08, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+                        o.start(t); o.stop(t + 0.15);
+                    },
+                    release: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = 500; o.type = 'sine';
+                        g.gain.setValueAtTime(0.1, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+                        o.start(t); o.stop(t + 0.1);
+                    },
+                    collision: () => {
+                        const buf = c.createBuffer(1, c.sampleRate * 0.2, c.sampleRate);
+                        const data = buf.getChannelData(0);
+                        for (let i = 0; i < data.length; i++) {
+                            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.05));
+                        }
+                        const n = c.createBufferSource(); n.buffer = buf;
+                        const g = c.createGain();
+                        g.gain.setValueAtTime(0.4, t);
+                        n.connect(g); g.connect(c.destination);
+                        n.start(t);
+                    },
+                    success: () => {
+                        [523, 659, 784, 1047].forEach((freq, i) => {
+                            const o = c.createOscillator(), g = c.createGain();
+                            o.connect(g); g.connect(c.destination);
+                            o.frequency.value = freq; o.type = 'sine';
+                            g.gain.setValueAtTime(0, t + i * 0.12);
+                            g.gain.linearRampToValueAtTime(0.15, t + i * 0.12 + 0.05);
+                            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.12 + 0.3);
+                            o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.3);
+                        });
+                    },
+                    complete: () => {
+                        [523, 659, 784, 1047, 1319].forEach((freq, i) => {
+                            const o = c.createOscillator(), g = c.createGain();
+                            o.connect(g); g.connect(c.destination);
+                            o.frequency.value = freq; o.type = 'sine';
+                            g.gain.setValueAtTime(0, t + i * 0.15);
+                            g.gain.linearRampToValueAtTime(0.2, t + i * 0.15 + 0.05);
+                            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.15 + 0.5);
+                            o.start(t + i * 0.15); o.stop(t + i * 0.15 + 0.5);
+                        });
+                    },
+                    slide: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = 200 + Math.random() * 100;
+                        o.type = 'sine';
+                        g.gain.setValueAtTime(0.02, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+                        o.start(t); o.stop(t + 0.05);
+                    }
+                };
+
+                if (sounds[type]) sounds[type]();
+            }
+
+            toggle() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+        }
+
+        const sound = new SoundSystem();
+
+        // ========================================
+        // State Management
+        // ========================================
+        const state = {
+            currentLaw: null,
+            completedLaws: new Set(),
+            law1: {
+                position: 150,
+                velocity: 0,
+                friction: 0,
+                isDragging: false,
+                dragStartX: 0,
+                dragStartPos: 0,
+                lastDragX: 0,
+                interactionCount: 0
+            },
+            law2: {
+                position: 100,
+                velocity: 0,
+                force: 50,
+                mass: 10,
+                isDragging: false,
+                dragStartX: 0,
+                lastDragX: 0,
+                experimentCount: 0
+            },
+            law3: {
+                cart1Pos: 120,
+                cart2Pos: 380,
+                cart1Vel: 0,
+                cart2Vel: 0,
+                isDragging: false,
+                dragStartX: 0,
+                hasCollided: false,
+                interactionCount: 0
+            }
+        };
+
+        let animationId = null;
+
+        // ========================================
+        // Utility Functions
+        // ========================================
+        function notify(msg, duration = 2500) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), duration);
+        }
+
+        function createConfetti() {
+            const colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#3b82f6'];
+            for (let i = 0; i < 60; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDelay = Math.random() * 1.5 + 's';
+                c.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+                if (Math.random() > 0.5) c.style.borderRadius = '50%';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 5000);
+            }
+        }
+
+        function updateProgress() {
+            const completed = state.completedLaws.size;
+            const percent = (completed / 3) * 100;
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = `${completed}/3`;
+        }
+
+        function createRuler(containerId) {
+            const ruler = document.getElementById(containerId);
+            if (!ruler) return;
+            ruler.innerHTML = '';
+            const width = ruler.parentElement.offsetWidth;
+            for (let i = 0; i <= width; i += 25) {
+                const mark = document.createElement('div');
+                mark.className = 'ruler-mark ' + (i % 100 === 0 ? 'major' : 'minor');
+                mark.style.left = i + 'px';
+                ruler.appendChild(mark);
+                
+                if (i % 100 === 0) {
+                    const label = document.createElement('div');
+                    label.className = 'ruler-label';
+                    label.style.left = i + 'px';
+                    label.textContent = (i / 100) + 'm';
+                    ruler.appendChild(label);
+                }
+            }
+        }
+
+        // ========================================
+        // Navigation Functions
+        // ========================================
+        function selectLaw(lawNum) {
+            sound.play('click');
+            state.currentLaw = lawNum;
+
+            document.querySelectorAll('.law-card').forEach(card => card.classList.remove('active'));
+            document.querySelector(`[data-law="${lawNum}"]`).classList.add('active');
+
+            document.querySelectorAll('.experiment-container').forEach(c => c.classList.remove('active'));
+            document.getElementById('completionScreen').classList.remove('active');
+            document.getElementById(`law${lawNum}Container`).classList.add('active');
+
+            // Reset and initialize
+            if (lawNum === 1) initLaw1();
+            if (lawNum === 2) initLaw2();
+            if (lawNum === 3) initLaw3();
+
+            const names = ['', 'القصور الذاتي', 'القوة والتسارع', 'الفعل ورد الفعل'];
+            notify(`📚 القانون ${lawNum === 1 ? 'الأول' : lawNum === 2 ? 'الثاني' : 'الثالث'}: ${names[lawNum]}`);
+        }
+
+        function goToSelection() {
+            sound.play('click');
+            cancelAnimationFrame(animationId);
+            state.currentLaw = null;
+
+            document.querySelectorAll('.experiment-container').forEach(c => c.classList.remove('active'));
+            document.getElementById('completionScreen').classList.remove('active');
+            document.querySelectorAll('.law-card').forEach(card => card.classList.remove('active'));
+
+            state.completedLaws.forEach(law => {
+                document.querySelector(`[data-law="${law}"]`).classList.add('completed');
+            });
+        }
+
+        function completeLaw(lawNum) {
+            sound.play('success');
+            createConfetti();
+            state.completedLaws.add(lawNum);
+            updateProgress();
+
+            document.querySelector(`[data-law="${lawNum}"]`).classList.add('completed');
+
+            if (state.completedLaws.size === 3) {
+                setTimeout(() => showCompletionScreen(), 1000);
+            } else {
+                const nextLaw = lawNum < 3 ? lawNum + 1 : null;
+                if (nextLaw && !state.completedLaws.has(nextLaw)) {
+                    setTimeout(() => selectLaw(nextLaw), 800);
+                } else {
+                    setTimeout(() => goToSelection(), 800);
+                }
+            }
+
+            notify('🎉 أحسنت! فهمت القانون بنجاح!');
+        }
+
+        function showCompletionScreen() {
+            sound.play('complete');
+            createConfetti();
+            setTimeout(() => createConfetti(), 500);
+
+            document.querySelectorAll('.experiment-container').forEach(c => c.classList.remove('active'));
+            document.getElementById('completionScreen').classList.add('active');
+
+            notify('🏆 مبروك! أكملت جميع القوانين!', 5000);
+        }
+
+        function restartAll() {
+            sound.play('click');
+            state.completedLaws.clear();
+            state.currentLaw = null;
+            updateProgress();
+
+            document.querySelectorAll('.law-card').forEach(card => {
+                card.classList.remove('completed', 'active');
+            });
+            document.getElementById('completionScreen').classList.remove('active');
+
+            ['completeLaw1Btn', 'completeLaw2Btn', 'completeLaw3Btn'].forEach(id => {
+                document.getElementById(id).disabled = true;
+            });
+
+            notify('🔄 تم إعادة التجربة!');
+        }
+
+        // ========================================
+        // LAW 1: Inertia - Drag & Release
+        // ========================================
+        function initLaw1() {
+            cancelAnimationFrame(animationId);
+            const s = state.law1;
+            s.position = 150;
+            s.velocity = 0;
+            s.interactionCount = 0;
+            s.isDragging = false;
+
+            const obj = document.getElementById('object1');
+            obj.style.left = s.position + 'px';
+
+            document.getElementById('velocity1').textContent = '0 m/s';
+            document.getElementById('state1').textContent = 'ساكن';
+            document.getElementById('state1').style.color = 'var(--info-color)';
+            document.getElementById('forceArrow1').classList.remove('active');
+            document.getElementById('hint1').classList.remove('hidden');
+            document.getElementById('conclusion1').classList.remove('visible');
+            document.getElementById('completeLaw1Btn').disabled = true;
+
+            document.getElementById('status1').innerHTML = `
+                🔵 الجسم ساكن<br>
+                <span class="highlight">اسحبه وأفلته!</span>
+            `;
+
+            createRuler('ruler1');
+            setupLaw1Interactions();
+        }
+
+        function setupLaw1Interactions() {
+            const obj = document.getElementById('object1');
+
+            // Remove old listeners by cloning
+            const newObj = obj.cloneNode(true);
+            obj.parentNode.replaceChild(newObj, obj);
+
+            // Mouse events
+            newObj.addEventListener('mousedown', startDragLaw1);
+            newObj.addEventListener('touchstart', startDragLaw1, { passive: false });
+        }
+
+        function startDragLaw1(e) {
+            e.preventDefault();
+            sound.play('grab');
+
+            const s = state.law1;
+            s.isDragging = true;
+            s.velocity = 0;
+            cancelAnimationFrame(animationId);
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            s.dragStartX = clientX;
+            s.dragStartPos = s.position;
+            s.lastDragX = clientX;
+            s.lastDragTime = Date.now();
+
+            const obj = document.getElementById('object1');
+            obj.classList.add('dragging');
+
+            document.getElementById('hint1').classList.add('hidden');
+            document.getElementById('forceArrow1').classList.add('active');
+            document.getElementById('forceArrow1').style.display = 'flex';
+
+            document.getElementById('status1').innerHTML = `
+                🟢 <span class="highlight">جاري السحب...</span><br>
+                أفلت الجسم بسرعة!
+            `;
+
+            document.getElementById('state1').textContent = 'يُسحب';
+            document.getElementById('state1').style.color = 'var(--warning-color)';
+
+            document.addEventListener('mousemove', moveDragLaw1);
+            document.addEventListener('touchmove', moveDragLaw1, { passive: false });
+            document.addEventListener('mouseup', endDragLaw1);
+            document.addEventListener('touchend', endDragLaw1);
+        }
+
+        function moveDragLaw1(e) {
+            const s = state.law1;
+            if (!s.isDragging) return;
+
+            e.preventDefault();
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const sim = document.getElementById('sim1');
+            const simRect = sim.getBoundingClientRect();
+
+            // Calculate new position
+            const deltaX = clientX - s.dragStartX;
+            let newPos = s.dragStartPos + deltaX;
+
+            // Boundaries
+            const minX = 20;
+            const maxX = simRect.width - 100;
+            newPos = Math.max(minX, Math.min(maxX, newPos));
+
+            s.position = newPos;
+
+            // Calculate velocity based on drag speed
+            const now = Date.now();
+            const dt = (now - s.lastDragTime) / 1000;
+            if (dt > 0) {
+                s.velocity = (clientX - s.lastDragX) / dt / 50;
+            }
+            s.lastDragX = clientX;
+            s.lastDragTime = now;
+
+            // Update UI
+            const obj = document.getElementById('object1');
+            obj.style.left = newPos + 'px';
+
+            // Update force arrow
+            const arrow = document.getElementById('forceArrow1');
+            const arrowWidth = Math.abs(s.velocity) * 20;
+            arrow.style.width = Math.max(30, Math.min(150, arrowWidth)) + 'px';
+            arrow.style.top = '170px';
+
+            if (s.velocity > 0) {
+                arrow.style.left = (newPos - arrowWidth - 30) + 'px';
+                arrow.style.transform = 'scaleX(1)';
+            } else {
+                arrow.style.left = (newPos + 90) + 'px';
+                arrow.style.transform = 'scaleX(-1)';
+            }
+
+            document.getElementById('velocity1').textContent = Math.abs(s.velocity).toFixed(1) + ' m/s';
+        }
+
+        function endDragLaw1(e) {
+            const s = state.law1;
+            if (!s.isDragging) return;
+
+            s.isDragging = false;
+            sound.play('release');
+
+            document.removeEventListener('mousemove', moveDragLaw1);
+            document.removeEventListener('touchmove', moveDragLaw1);
+            document.removeEventListener('mouseup', endDragLaw1);
+            document.removeEventListener('touchend', endDragLaw1);
+
+            const obj = document.getElementById('object1');
+            obj.classList.remove('dragging');
+
+            document.getElementById('forceArrow1').classList.remove('active');
+
+            s.interactionCount++;
+
+            // Start physics simulation
+            if (Math.abs(s.velocity) > 0.5) {
+                document.getElementById('status1').innerHTML = `
+                    🚀 <span class="highlight">الجسم يتحرك!</span><br>
+                    ${s.friction > 0 ? 'الاحتكاك يبطئه...' : 'سيستمر للأبد (بدون احتكاك)'}
+                `;
+                document.getElementById('state1').textContent = 'يتحرك';
+                document.getElementById('state1').style.color = 'var(--success-color)';
+
+                animateLaw1Physics();
+            } else {
+                document.getElementById('status1').innerHTML = `
+                    🔵 الجسم ساكن<br>
+                    <span class="highlight">جرب دفعه بقوة أكبر!</span>
+                `;
+                document.getElementById('state1').textContent = 'ساكن';
+                document.getElementById('state1').style.color = 'var(--info-color)';
+            }
+
+            // Enable completion after enough interactions
+            if (s.interactionCount >= 2) {
+                document.getElementById('conclusion1').classList.add('visible');
+                document.getElementById('completeLaw1Btn').disabled = false;
+            }
+        }
+
+        function animateLaw1Physics() {
+            const s = state.law1;
+            const obj = document.getElementById('object1');
+            const sim = document.getElementById('sim1');
+            const simWidth = sim.offsetWidth;
+
+            function update() {
+                if (s.isDragging) return;
+
+                // Apply friction
+                if (s.friction > 0) {
+                    const frictionForce = (s.friction / 100) * 0.2;
+                    if (s.velocity > 0) {
+                        s.velocity = Math.max(0, s.velocity - frictionForce);
+                    } else if (s.velocity < 0) {
+                        s.velocity = Math.min(0, s.velocity + frictionForce);
+                    }
+                }
+
+                // Update position
+                s.position += s.velocity;
+
+                // Boundary collision
+                if (s.position < 20) {
+                    s.position = 20;
+                    s.velocity = -s.velocity * 0.5;
+                    sound.play('collision');
+                }
+                if (s.position > simWidth - 100) {
+                    s.position = simWidth - 100;
+                    s.velocity = -s.velocity * 0.5;
+                    sound.play('collision');
+                }
+
+                // Update UI
+                obj.style.left = s.position + 'px';
+                document.getElementById('velocity1').textContent = Math.abs(s.velocity).toFixed(1) + ' m/s';
+
+                // Check if stopped
+                if (Math.abs(s.velocity) < 0.1) {
+                    s.velocity = 0;
+                    document.getElementById('velocity1').textContent = '0 m/s';
+                    document.getElementById('state1').textContent = 'توقف';
+                    document.getElementById('state1').style.color = 'var(--danger-color)';
+
+                    if (s.friction > 0) {
+                        document.getElementById('status1').innerHTML = `
+                            🔴 توقف بسبب الاحتكاك<br>
+                            <span class="highlight">جرب بدون احتكاك!</span>
+                        `;
+                    } else {
+                        document.getElementById('status1').innerHTML = `
+                            🔵 توقف (اصطدم بالحافة)<br>
+                            <span class="highlight">بدون احتكاك يستمر!</span>
+                        `;
+                    }
+                    return;
+                }
+
+                animationId = requestAnimationFrame(update);
+            }
+
+            animationId = requestAnimationFrame(update);
+        }
+
+        function updateFriction1() {
+            const val = document.getElementById('friction1Slider').value;
+            state.law1.friction = parseInt(val);
+            document.getElementById('friction1Value').textContent = val + '%';
+
+            document.getElementById('observation1').innerHTML = `
+                <span class="key-point">الاحتكاك: ${val}%</span><br>
+                • ${val == 0 ? 'بدون احتكاك - الجسم يستمر بالحركة للأبد!' : 'الاحتكاك سيوقف الجسم تدريجياً'}
+            `;
+        }
+
+        function resetLaw1() {
+            sound.play('click');
+            initLaw1();
+            notify('🔄 تم إعادة التجربة');
+        }
+
+        // ========================================
+        // LAW 2: F = ma - Push with Force Control
+        // ========================================
+        function initLaw2() {
+            cancelAnimationFrame(animationId);
+            const s = state.law2;
+            s.position = 100;
+            s.velocity = 0;
+            s.experimentCount = 0;
+            s.isDragging = false;
+
+            const obj = document.getElementById('object2');
+            obj.style.left = s.position + 'px';
+            obj.style.transform = 'scale(1)';
+            updateLaw2();
+
+            document.getElementById('forceArrow2').classList.remove('active');
+            document.getElementById('hint2').classList.remove('hidden');
+            document.getElementById('conclusion2').classList.remove('visible');
+            document.getElementById('completeLaw2Btn').disabled = true;
+
+            document.getElementById('status2').innerHTML = `
+                ⚙️ اضبط القوة والكتلة<br>
+                <span class="highlight">ثم ادفع الصندوق!</span>
+            `;
+
+            createRuler('ruler2');
+            setupLaw2Interactions();
+        }
+
+        function setupLaw2Interactions() {
+            const obj = document.getElementById('object2');
+
+            const newObj = obj.cloneNode(true);
+            obj.parentNode.replaceChild(newObj, obj);
+
+            newObj.addEventListener('mousedown', startPushLaw2);
+            newObj.addEventListener('touchstart', startPushLaw2, { passive: false });
+        }
+
+        function startPushLaw2(e) {
+            e.preventDefault();
+            sound.play('grab');
+
+            const s = state.law2;
+            s.isDragging = true;
+            s.velocity = 0;
+            cancelAnimationFrame(animationId);
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            s.dragStartX = clientX;
+            s.lastDragX = clientX;
+
+            document.getElementById('object2').classList.add('dragging');
+            document.getElementById('hint2').classList.add('hidden');
+
+            // Show force arrow
+            const arrow = document.getElementById('forceArrow2');
+            arrow.classList.add('active');
+            arrow.style.display = 'flex';
+            arrow.style.width = (s.force * 1.2) + 'px';
+            arrow.style.top = '170px';
+            arrow.style.left = (s.position - s.force * 1.2 - 30) + 'px';
+
+            document.getElementById('status2').innerHTML = `
+                💪 <span class="highlight">اسحب لليسار ثم أفلت!</span><br>
+                القوة: ${s.force}N | الكتلة: ${s.mass}kg
+            `;
+
+            document.addEventListener('mousemove', movePushLaw2);
+            document.addEventListener('touchmove', movePushLaw2, { passive: false });
+            document.addEventListener('mouseup', endPushLaw2);
+            document.addEventListener('touchend', endPushLaw2);
+        }
+
+        function movePushLaw2(e) {
+            const s = state.law2;
+            if (!s.isDragging) return;
+            e.preventDefault();
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            s.lastDragX = clientX;
+        }
+
+        function endPushLaw2(e) {
+            const s = state.law2;
+            if (!s.isDragging) return;
+
+            s.isDragging = false;
+            sound.play('release');
+
+            document.removeEventListener('mousemove', movePushLaw2);
+            document.removeEventListener('touchmove', movePushLaw2);
+            document.removeEventListener('mouseup', endPushLaw2);
+            document.removeEventListener('touchend', endPushLaw2);
+
+            document.getElementById('object2').classList.remove('dragging');
+            document.getElementById('forceArrow2').classList.remove('active');
+
+            s.experimentCount++;
+
+            // Calculate acceleration: a = F/m
+            const acceleration = s.force / s.mass;
+            s.velocity = acceleration * 0.5;
+
+            document.getElementById('status2').innerHTML = `
+                🚀 التجربة ${s.experimentCount}<br>
+                <span class="highlight">a = ${s.force}/${s.mass} = ${acceleration.toFixed(1)} m/s²</span>
+            `;
+
+            document.getElementById('observation2').innerHTML = `
+                <span class="key-point">التجربة ${s.experimentCount}</span><br>
+                • القوة: ${s.force}N | الكتلة: ${s.mass}kg<br>
+                • <span class="key-point">التسارع = ${acceleration.toFixed(2)} m/s²</span><br>
+                • جرب تغيير القيم ولاحظ الفرق!
+            `;
+
+            // Enable completion after 2 experiments
+            if (s.experimentCount >= 2) {
+                document.getElementById('conclusion2').classList.add('visible');
+                document.getElementById('completeLaw2Btn').disabled = false;
+            }
+
+            // Animate the box moving
+            animateLaw2Physics();
+        }
+
+        function animateLaw2Physics() {
+            const s = state.law2;
+            const obj = document.getElementById('object2');
+            const sim = document.getElementById('sim2');
+
+            function update() {
+                if (s.isDragging) return;
+
+                s.velocity *= 0.98;
+                s.position += s.velocity * 5;
+
+                if (s.position > sim.offsetWidth - 100) {
+                    s.position = sim.offsetWidth - 100;
+                    s.velocity = 0;
+                    sound.play('collision');
+                }
+
+                obj.style.left = s.position + 'px';
+
+                if (Math.abs(s.velocity) > 0.1) {
+                    animationId = requestAnimationFrame(update);
+                }
+            }
+
+            animationId = requestAnimationFrame(update);
+        }
+
+        function updateLaw2() {
+            const s = state.law2;
+            s.force = parseInt(document.getElementById('force2Slider').value);
+            s.mass = parseInt(document.getElementById('mass2Slider').value);
+
+            document.getElementById('force2Value').textContent = s.force + ' N';
+            document.getElementById('mass2Value').textContent = s.mass + ' kg';
+            document.getElementById('forceDisplay2').textContent = s.force + ' N';
+            document.getElementById('massDisplay2').textContent = s.mass + ' kg';
+
+            const acceleration = s.force / s.mass;
+            document.getElementById('acceleration2').textContent = acceleration.toFixed(1) + ' m/s²';
+            document.getElementById('forceLabel2').textContent = `F = ${s.force}N`;
+
+            // Scale object based on mass
+            const scale = 0.7 + (s.mass / 50) * 0.6;
+            const obj = document.getElementById('object2');
+            if (obj) obj.style.transform = `scale(${scale})`;
+        }
+
+        function resetLaw2() {
+            sound.play('click');
+            initLaw2();
+            notify('🔄 تم إعادة التجربة');
+        }
+
+        // ========================================
+        // LAW 3: Action-Reaction - Cart Collision
+        // ========================================
+        function initLaw3() {
+            cancelAnimationFrame(animationId);
+            const s = state.law3;
+            s.cart1Pos = 120;
+            s.cart2Pos = 380;
+            s.cart1Vel = 0;
+            s.cart2Vel = 0;
+            s.hasCollided = false;
+            s.isDragging = false;
+            s.interactionCount = 0;
+
+            const cart1 = document.getElementById('cart1');
+            const cart2 = document.getElementById('cart2');
+            
+            cart1.style.left = s.cart1Pos + 'px';
+            cart1.style.bottom = '100px';
+            cart2.style.left = s.cart2Pos + 'px';
+            cart2.style.bottom = '100px';
+
+            document.getElementById('actionArrow').classList.remove('active');
+            document.getElementById('reactionArrow').classList.remove('active');
+            document.getElementById('actionArrow').style.display = 'none';
+            document.getElementById('reactionArrow').style.display = 'none';
+            document.getElementById('hint3').classList.remove('hidden');
+            document.getElementById('conclusion3').classList.remove('visible');
+            document.getElementById('completeLaw3Btn').disabled = true;
+
+            document.getElementById('status3').innerHTML = `
+                🔵 العربتان ساكنتان<br>
+                <span class="highlight">اسحب A نحو B!</span>
+            `;
+
+            setupLaw3Interactions();
+        }
+
+        function setupLaw3Interactions() {
+            const cart1 = document.getElementById('cart1');
+
+            const newCart = cart1.cloneNode(true);
+            cart1.parentNode.replaceChild(newCart, cart1);
+
+            newCart.addEventListener('mousedown', startDragLaw3);
+            newCart.addEventListener('touchstart', startDragLaw3, { passive: false });
+        }
+
+        function startDragLaw3(e) {
+            e.preventDefault();
+            sound.play('grab');
+
+            const s = state.law3;
+            s.isDragging = true;
+            s.cart1Vel = 0;
+            s.cart2Vel = 0;
+            s.hasCollided = false;
+            cancelAnimationFrame(animationId);
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            s.dragStartX = clientX;
+            s.dragStartPos = s.cart1Pos;
+            s.lastDragX = clientX;
+            s.lastDragTime = Date.now();
+
+            document.getElementById('cart1').classList.add('dragging');
+            document.getElementById('hint3').classList.add('hidden');
+
+            document.getElementById('status3').innerHTML = `
+                🟢 <span class="highlight">اسحب نحو B!</span><br>
+                أفلت قبل التصادم!
+            `;
+
+            document.addEventListener('mousemove', moveDragLaw3);
+            document.addEventListener('touchmove', moveDragLaw3, { passive: false });
+            document.addEventListener('mouseup', endDragLaw3);
+            document.addEventListener('touchend', endDragLaw3);
+        }
+
+        function moveDragLaw3(e) {
+            const s = state.law3;
+            if (!s.isDragging) return;
+            e.preventDefault();
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            
+            const deltaX = clientX - s.dragStartX;
+            let newPos = s.dragStartPos + deltaX;
+
+            // Limit movement
+            const maxPos = s.cart2Pos - 130;
+            newPos = Math.max(50, Math.min(maxPos, newPos));
+
+            s.cart1Pos = newPos;
+
+            // Calculate velocity
+            const now = Date.now();
+            const dt = (now - s.lastDragTime) / 1000;
+            if (dt > 0) {
+                s.cart1Vel = (clientX - s.lastDragX) / dt / 30;
+            }
+            s.lastDragX = clientX;
+            s.lastDragTime = now;
+
+            document.getElementById('cart1').style.left = newPos + 'px';
+        }
+
+        function endDragLaw3(e) {
+            const s = state.law3;
+            if (!s.isDragging) return;
+
+            s.isDragging = false;
+            sound.play('release');
+
+            document.removeEventListener('mousemove', moveDragLaw3);
+            document.removeEventListener('touchmove', moveDragLaw3);
+            document.removeEventListener('mouseup', endDragLaw3);
+            document.removeEventListener('touchend', endDragLaw3);
+
+            document.getElementById('cart1').classList.remove('dragging');
+
+            s.interactionCount++;
+
+            // Start collision simulation if moving fast enough
+            if (s.cart1Vel > 0.5) {
+                document.getElementById('status3').innerHTML = `
+                    🚀 <span class="highlight">العربة A تتحرك!</span><br>
+                    راقب التصادم...
+                `;
+                animateLaw3Physics();
+            } else {
+                document.getElementById('status3').innerHTML = `
+                    🔵 سرعة قليلة<br>
+                    <span class="highlight">اسحب بقوة أكبر!</span>
+                `;
+            }
+        }
+
+        function animateLaw3Physics() {
+            const s = state.law3;
+            const cart1 = document.getElementById('cart1');
+            const cart2 = document.getElementById('cart2');
+            const actionArrow = document.getElementById('actionArrow');
+            const reactionArrow = document.getElementById('reactionArrow');
+            const sim = document.getElementById('sim3');
+
+            function update() {
+                if (s.isDragging) return;
+
+                // Update positions
+                s.cart1Pos += s.cart1Vel * 3;
+                s.cart2Pos += s.cart2Vel * 3;
+
+                // Check collision
+                if (!s.hasCollided && s.cart1Pos + 120 >= s.cart2Pos) {
+                    s.hasCollided = true;
+                    sound.play('collision');
+
+                    // Show force arrows
+                    actionArrow.style.display = 'flex';
+                    actionArrow.classList.add('active');
+                    actionArrow.style.width = '80px';
+                    actionArrow.style.top = '120px';
+                    actionArrow.style.left = (s.cart1Pos + 130) + 'px';
+
+                    reactionArrow.style.display = 'flex';
+                    reactionArrow.classList.add('active');
+                    reactionArrow.style.width = '80px';
+                    reactionArrow.style.top = '160px';
+                    reactionArrow.style.left = (s.cart2Pos - 100) + 'px';
+
+                    // Exchange velocities (elastic collision)
+                    const v1 = s.cart1Vel;
+                    s.cart1Vel = -v1 * 0.3;
+                    s.cart2Vel = v1 * 0.7;
+
+                    document.getElementById('status3').innerHTML = `
+                        💥 <span class="highlight">تصادم!</span><br>
+                        🔴 الفعل → | ⬅ 🔵 رد الفعل
+                    `;
+
+                    document.getElementById('observation3').innerHTML = `
+                        <span class="key-point">💥 حدث التصادم!</span><br>
+                        • 🟢 العربة A دفعت B للأمام (الفعل)<br>
+                        • 🟠 العربة B دفعت A للخلف (رد الفعل)<br>
+                        • <span class="key-point">القوتان متساويتان ومتعاكستان!</span>
+                    `;
+
+                    // Show conclusion
+                    setTimeout(() => {
+                        document.getElementById('conclusion3').classList.add('visible');
+                        document.getElementById('completeLaw3Btn').disabled = false;
+                    }, 1000);
+                }
+
+                // Update cart positions
+                cart1.style.left = s.cart1Pos + 'px';
+                cart2.style.left = s.cart2Pos + 'px';
+
+                // Update arrows if visible
+                if (s.hasCollided) {
+                    actionArrow.style.left = (s.cart1Pos + 130) + 'px';
+                    reactionArrow.style.left = (s.cart2Pos - 100) + 'px';
+                }
+
+                // Boundaries
+                const simWidth = sim.offsetWidth;
+                if (s.cart1Pos < 20) {
+                    s.cart1Pos = 20;
+                    s.cart1Vel = 0;
+                }
+                if (s.cart2Pos > simWidth - 140) {
+                    s.cart2Pos = simWidth - 140;
+                    s.cart2Vel = 0;
+                }
+
+                // Friction
+                s.cart1Vel *= 0.99;
+                s.cart2Vel *= 0.99;
+
+                // Continue if still moving
+                if (Math.abs(s.cart1Vel) > 0.05 || Math.abs(s.cart2Vel) > 0.05) {
+                    animationId = requestAnimationFrame(update);
+                } else {
+                    // Stopped
+                    setTimeout(() => {
+                        actionArrow.classList.remove('active');
+                        reactionArrow.classList.remove('active');
+                    }, 2000);
+
+                    if (s.hasCollided) {
+                        document.getElementById('status3').innerHTML = `
+                            ✅ انتهى التصادم<br>
+                            <span class="highlight">لكل فعل رد فعل!</span>
+                        `;
+                    }
+                }
+            }
+
+            animationId = requestAnimationFrame(update);
+        }
+
+        function resetLaw3() {
+            sound.play('click');
+            cancelAnimationFrame(animationId);
+            initLaw3();
+            notify('🔄 تم إعادة التجربة');
+        }
+
+        // ========================================
+        // Event Listeners & Initialization
+        // ========================================
+        document.getElementById('soundBtn').addEventListener('click', () => {
+            const muted = sound.toggle();
+            document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+            notify(muted ? '🔇 الصوت مغلق' : '🔊 الصوت مفعّل');
+        });
+
+        // Prevent default touch behavior
+        document.addEventListener('touchmove', (e) => {
+            if (state.law1.isDragging || state.law2.isDragging || state.law3.isDragging) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        // Handle visibility change
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                cancelAnimationFrame(animationId);
+            }
+        });
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateProgress();
+            notify('👋 مرحباً! اختر قانون نيوتن للبدء', 4000);
+        });
+
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            if (state.currentLaw === 1) createRuler('ruler1');
+            if (state.currentLaw === 2) createRuler('ruler2');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chemical Balancer Simulator</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-color: #ffffff;
+            --accent-color: #6366f1;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #app {
+            width: 90%;
+            max-width: 1200px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 10px;
+        }
+
+        /* Equation Area */
+        #equation-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            margin: 20px 0;
+            border-radius: 15px;
+            flex-wrap: wrap;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .formula-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .compound-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input.coefficient-input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.2rem;
+            border: 2px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        input.coefficient-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .formula {
+            font-weight: bold;
+        }
+
+        .arrow {
+            margin: 0 15px;
+            font-size: 2rem;
+        }
+
+        /* Visualizers */
+        #visual-feedback {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        section {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 300px;
+        }
+
+        h3 {
+            text-align: center;
+            margin-top: 0;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 10px;
+        }
+
+        /* Molecules */
+        #molecules-display {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .molecule-side {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .molecule-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .molecule {
+            display: flex;
+            flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .atom {
+            border-radius: 50%;
+            border-style: solid;
+            border-width: 2px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+            color: white;
+            text-shadow: 0 1px 2px black;
+            box-shadow: inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+            margin: 1px;
+        }
+
+        /* Scales */
+        #scales-display {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .scale-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .scale-wrapper.balanced {
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .scale-wrapper h3 {
+            font-size: 1rem;
+            margin: 5px 0;
+            border: none;
+        }
+
+        .balance-beam-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+            position: relative;
+            padding: 0 30px;
+            margin-top: 10px;
+        }
+
+        .pan {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            z-index: 2;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .beam {
+            flex-grow: 1;
+            height: 8px;
+            background: #ccc;
+            margin: 0 -25px;
+            z-index: 1;
+            border-radius: 4px;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .beam::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 25px solid #777;
+        }
+
+        /* Footer / Controls */
+        footer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .primary-btn {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #333;
+        }
+
+        /* Success */
+        #success-message {
+            text-align: center;
+            color: var(--success-color);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 20px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 15px;
+            border: 2px solid var(--success-color);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #level-indicator {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Completion Screen */
+        #completion-screen {
+            text-align: center;
+            padding: 40px;
+            animation: fadeIn 0.5s;
+        }
+
+        .trophy-icon {
+            font-size: 5rem;
+            animation: bounce 1s ease infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        #completion-screen h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #fbbf24;
+        }
+
+        #completion-screen p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .stat-box .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .stat-box .label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .restart-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Navigation Styles */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 1.8em;
+        }
+
+        .logo-text {
+            font-size: 1.2em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-back-btn {
+            padding: 8px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        /* Sound Button */
+        .sound-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #visual-feedback {
+                flex-direction: column;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="notification" id="notification"></div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🔬</span>
+                <span class="logo-text">مختبر العلوم</span>
+            </a>
+            <a href="index.html" class="nav-back-btn">
+                <span>⬅️</span> العودة للرئيسية
+            </a>
+        </div>
+    </nav>
+
+    <div id="app" style="margin-top: 80px;">
+        <header>
+            <div class="header-content">
+                <h1>محاكي موازنة المعادلات الكيميائية</h1>
+                <p>أتقِن الحسابات الكيميائية باستخدام محاكاة تفاعلية</p>
+            </div>
+        </header>
+
+        <main>
+            <div id="level-indicator">معادلة : <span id="eq-id">1</span></div>
+
+            <!-- Mode: Balancing (Original) -->
+            <div id="balancing-mode">
+                <div id="equation-area">
+                    <div id="reactants-container" class="formula-group"></div>
+                    <div class="arrow">➝</div>
+                    <div id="products-container" class="formula-group"></div>
+                </div>
+
+                <!-- Success Message -->
+                <div id="success-message" class="hidden">
+                    <h2>🎉 تمت الموازنة بنجاح 🎉</h2>
+                </div>
+
+                <!-- Visualizers -->
+                <div id="visual-feedback">
+                    <section id="molecule-view">
+                        <h3>الجزيئات</h3>
+                        <div id="molecules-display">
+                            <div id="reactants-molecules" class="molecule-side"></div>
+                            <div id="products-molecules" class="molecule-side"></div>
+                        </div>
+                    </section>
+
+                    <section id="scale-view">
+                        <h3>ميزان المعادلة الكيميائية</h3>
+                        <div id="scales-display"></div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Completion Screen -->
+            <div id="completion-screen" class="hidden">
+                <div class="trophy-icon">🏆</div>
+                <h2>🎉 مبروك! أكملت جميع المعادلات! 🎉</h2>
+                <p>لقد أتقنت موازنة المعادلات الكيميائية بنجاح</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="value" id="total-equations">4</div>
+                        <div class="label">معادلات تم حلها</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" id="total-time">--</div>
+                        <div class="label">الوقت الإجمالي</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" id="accuracy-rate">100%</div>
+                        <div class="label">نسبة النجاح</div>
+                    </div>
+                </div>
+
+                <button class="restart-btn" onclick="restartAll()">
+                    🔄 ابدأ من جديد
+                </button>
+            </div>
+        </main>
+
+        <footer id="main-footer">
+            <button id="reset-btn" class="secondary-btn">إعادة المحاولة</button>
+            <button id="next-btn" class="primary-btn">المعادلة التالية</button>
+        </footer>
+    </div>
+
+    <script>
+        // ========================================
+        // Sound System
+        // ========================================
+        class Sound {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            play(type) {
+                if (this.muted) return;
+                this.init();
+                const c = this.ctx, t = c.currentTime;
+
+                if (type === 'click') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.value = 800; o.type = 'sine';
+                    g.gain.setValueAtTime(0.1, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.05);
+                    o.start(); o.stop(t + 0.05);
+                }
+
+                if (type === 'success') {
+                    [523, 659, 784, 1047].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.1);
+                        g.gain.linearRampToValueAtTime(0.2, t + i * 0.1 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.1 + 0.3);
+                        o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.3);
+                    });
+                }
+
+                if (type === 'complete') {
+                    [523, 659, 784, 1047, 1319].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.15);
+                        g.gain.linearRampToValueAtTime(0.25, t + i * 0.15 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.15 + 0.4);
+                        o.start(t + i * 0.15); o.stop(t + i * 0.15 + 0.4);
+                    });
+                }
+
+                if (type === 'change') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.value = 400 + Math.random() * 200; o.type = 'sine';
+                    g.gain.setValueAtTime(0.05, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.1);
+                    o.start(); o.stop(t + 0.1);
+                }
+            }
+
+            toggle() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+        }
+
+        const sound = new Sound();
+
+        function toggleSound() {
+            const muted = sound.toggle();
+            document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+            notify(muted ? '🔇 الصوت مغلق' : '🔊 الصوت مفعّل');
+        }
+
+        // ========================================
+        // Notification System
+        // ========================================
+        function notify(msg, dur = 2500) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), dur);
+        }
+
+        // ========================================
+        // Confetti System
+        // ========================================
+        function createConfetti() {
+            const colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#3b82f6'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 1 + 's';
+                confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                if (Math.random() > 0.5) confetti.style.borderRadius = '50%';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        // ========================================
+        // Equations Data
+        // ========================================
+        const equations = [
+            {
+                id: 1,
+                name: "Synthesis of Water",
+                reactants: [
+                    { formula: "H2", label: "H₂" },
+                    { formula: "O2", label: "O₂" }
+                ],
+                products: [
+                    { formula: "H2O", label: "H₂O" }
+                ]
+            },
+            {
+                id: 2,
+                name: "Combustion of Methane",
+                reactants: [
+                    { formula: "CH4", label: "CH₄" },
+                    { formula: "O2", label: "O₂" }
+                ],
+                products: [
+                    { formula: "CO2", label: "CO₂" },
+                    { formula: "H2O", label: "H₂O" }
+                ]
+            },
+            {
+                id: 3,
+                name: "Synthesis of Ammonia",
+                reactants: [
+                    { formula: "N2", label: "N₂" },
+                    { formula: "H2", label: "H₂" }
+                ],
+                products: [
+                    { formula: "NH3", label: "NH₃" }
+                ]
+            },
+            {
+                id: 4,
+                name: "Photosynthesis (Simplified)",
+                reactants: [
+                    { formula: "CO2", label: "CO₂" },
+                    { formula: "H2O", label: "H₂O" }
+                ],
+                products: [
+                    { formula: "C6H12O6", label: "C₆H₁₂O₆" },
+                    { formula: "O2", label: "O₂" }
+                ]
+            }
+        ];
+
+        // ========================================
+        // EquationManager Class
+        // ========================================
+        class EquationManager {
+            constructor() {
+                this.currentEquationIndex = 0;
+                this.completedEquations = new Set();
+            }
+
+            getEquations() {
+                return equations;
+            }
+
+            loadEquation(index) {
+                if (index >= 0 && index < equations.length) {
+                    this.currentEquationIndex = index;
+                    return equations[index];
+                }
+                return equations[0];
+            }
+
+            getCurrentEquation() {
+                return equations[this.currentEquationIndex];
+            }
+
+            markCompleted(index) {
+                this.completedEquations.add(index);
+            }
+
+            isAllCompleted() {
+                return this.completedEquations.size >= equations.length;
+            }
+
+            reset() {
+                this.currentEquationIndex = 0;
+                this.completedEquations.clear();
+            }
+        }
+
+        // ========================================
+        // Balancer Class
+        // ========================================
+        class Balancer {
+            static parseFormula(formula) {
+                const counts = {};
+                const regex = /([A-Z][a-z]*)(\d*)/g;
+                let match;
+                while ((match = regex.exec(formula)) !== null) {
+                    const element = match[1];
+                    const count = match[2] ? parseInt(match[2]) : 1;
+                    counts[element] = (counts[element] || 0) + count;
+                }
+                return counts;
+            }
+
+            static calculateSideTotals(molecules) {
+                const totals = {};
+                molecules.forEach(mol => {
+                    const atoms = this.parseFormula(mol.formula);
+                    const coeff = mol.coefficient || 1;
+                    for (const [element, count] of Object.entries(atoms)) {
+                        totals[element] = (totals[element] || 0) + (count * coeff);
+                    }
+                });
+                return totals;
+            }
+
+            static validateBalance(reactants, products) {
+                const reactantTotals = this.calculateSideTotals(reactants);
+                const productTotals = this.calculateSideTotals(products);
+
+                const allElements = new Set([
+                    ...Object.keys(reactantTotals),
+                    ...Object.keys(productTotals)
+                ]);
+
+                const status = {
+                    isBalanced: true,
+                    elements: {}
+                };
+
+                allElements.forEach(el => {
+                    const left = reactantTotals[el] || 0;
+                    const right = productTotals[el] || 0;
+                    const balanced = left === right;
+
+                    if (!balanced) {
+                        status.isBalanced = false;
+                    }
+
+                    status.elements[el] = {
+                        left,
+                        right,
+                        balanced
+                    };
+                });
+
+                return status;
+            }
+        }
+
+        // ========================================
+        // MoleculeRenderer Class
+        // ========================================
+        const ATOM_STYLES = {
+            H: { color: "#eeeeee", size: 20, border: "#ccc" },
+            O: { color: "#f44336", size: 30, border: "#d32f2f" },
+            C: { color: "#333333", size: 30, border: "#000" },
+            N: { color: "#2196f3", size: 30, border: "#1976d2" },
+            Cl: { color: "#4caf50", size: 32, border: "#388e3c" },
+            default: { color: "#9c27b0", size: 30, border: "#7b1fa2" }
+        };
+
+        class MoleculeRenderer {
+            constructor(containerId) {
+                this.container = document.getElementById(containerId);
+            }
+
+            renderGroup(formula, count, parsedAtoms) {
+                const groupContainer = document.createElement('div');
+                groupContainer.className = 'molecule-group';
+
+                for (let i = 0; i < count; i++) {
+                    const moleculeDiv = this.createMoleculeDOM(parsedAtoms);
+                    groupContainer.appendChild(moleculeDiv);
+                }
+
+                return groupContainer;
+            }
+
+            createMoleculeDOM(atomCounts) {
+                const molDiv = document.createElement('div');
+                molDiv.className = 'molecule';
+
+                for (const [element, num] of Object.entries(atomCounts)) {
+                    const style = ATOM_STYLES[element] || ATOM_STYLES.default;
+
+                    for (let j = 0; j < num; j++) {
+                        const atom = document.createElement('div');
+                        atom.className = 'atom';
+                        atom.style.backgroundColor = style.color;
+                        atom.style.width = `${style.size}px`;
+                        atom.style.height = `${style.size}px`;
+                        atom.style.borderColor = style.border;
+                        atom.textContent = element;
+                        molDiv.appendChild(atom);
+                    }
+                }
+                return molDiv;
+            }
+
+            clear() {
+                if (this.container) this.container.innerHTML = '';
+            }
+        }
+
+        // ========================================
+        // Visualizer Class
+        // ========================================
+        class Visualizer {
+            constructor(scaleContainerId) {
+                this.container = document.getElementById(scaleContainerId);
+            }
+
+            updateScales(balanceStatus) {
+                this.container.innerHTML = '';
+
+                const elements = Object.keys(balanceStatus.elements);
+
+                elements.forEach(el => {
+                    const data = balanceStatus.elements[el];
+                    const scale = this.createScale(el, data.left, data.right, data.balanced);
+                    this.container.appendChild(scale);
+                });
+            }
+
+            createScale(element, leftCount, rightCount, isBalanced) {
+                const wrapper = document.createElement('div');
+                wrapper.className = `scale-wrapper ${isBalanced ? 'متزن' : ''}`;
+
+                const title = document.createElement('h3');
+                title.textContent = `${element}: ${isBalanced ? 'متزن' : 'غير متزن'}`;
+
+                const beamContainer = document.createElement('div');
+                beamContainer.className = 'balance-beam-container';
+
+                const leftPan = document.createElement('div');
+                leftPan.className = 'pan left';
+                leftPan.textContent = leftCount;
+
+                const beam = document.createElement('div');
+                beam.className = 'beam';
+
+                let tilt = 0;
+                if (leftCount > rightCount) tilt = -15;
+                else if (rightCount > leftCount) tilt = 15;
+
+                beam.style.transform = `rotate(${tilt}deg)`;
+
+                const rightPan = document.createElement('div');
+                rightPan.className = 'pan right';
+                rightPan.textContent = rightCount;
+
+                beamContainer.appendChild(leftPan);
+                beamContainer.appendChild(beam);
+                beamContainer.appendChild(rightPan);
+
+                wrapper.appendChild(title);
+                wrapper.appendChild(beamContainer);
+
+                return wrapper;
+            }
+        }
+
+        // ========================================
+        // Main App Class
+        // ========================================
+        class App {
+            constructor() {
+                this.equationManager = new EquationManager();
+                this.visualizer = new Visualizer('scales-display');
+
+                this.leftRenderer = new MoleculeRenderer('reactants-molecules');
+                this.rightRenderer = new MoleculeRenderer('products-molecules');
+
+                this.state = {
+                    coefficients: { reactants: [], products: [] },
+                    startTime: Date.now(),
+                    currentEquationBalanced: false
+                };
+
+                this.elements = {
+                    app: document.getElementById('app'),
+                    reactantsContainer: document.getElementById('reactants-container'),
+                    productsContainer: document.getElementById('products-container'),
+                    successMsg: document.getElementById('success-message'),
+                    levelIndicator: document.getElementById('eq-id'),
+                    balancingMode: document.getElementById('balancing-mode'),
+                    completionScreen: document.getElementById('completion-screen'),
+                    mainFooter: document.getElementById('main-footer'),
+                };
+
+                this.bindEvents();
+                this.loadEquation(0);
+            }
+
+            bindEvents() {
+                document.getElementById('next-btn').addEventListener('click', () => {
+                    sound.play('click');
+                    
+                    if (!this.state.currentEquationBalanced) {
+                        notify('⚠️ يجب موازنة المعادلة أولاً!', 2000);
+                        return;
+                    }
+
+                    const nextIndex = this.equationManager.currentEquationIndex + 1;
+                    
+                    if (nextIndex < this.equationManager.getEquations().length) {
+                        this.loadEquation(nextIndex);
+                    } else {
+                        this.showCompletionScreen();
+                    }
+                });
+
+                document.getElementById('reset-btn').addEventListener('click', () => {
+                    sound.play('click');
+                    this.loadEquation(this.equationManager.currentEquationIndex);
+                    notify('🔄 تم إعادة المعادلة', 2000);
+                });
+            }
+
+            loadEquation(index) {
+                const eq = this.equationManager.loadEquation(index);
+                this.elements.levelIndicator.textContent = eq.id;
+
+                this.elements.successMsg.classList.add('hidden');
+                this.state.coefficients.reactants = new Array(eq.reactants.length).fill(1);
+                this.state.coefficients.products = new Array(eq.products.length).fill(1);
+                this.state.currentEquationBalanced = false;
+
+                this.renderEquationInputs();
+                this.updateBalancerState();
+            }
+
+            renderEquationInputs() {
+                this.renderSide(this.elements.reactantsContainer, this.equationManager.getCurrentEquation().reactants, 'reactant');
+                this.renderSide(this.elements.productsContainer, this.equationManager.getCurrentEquation().products, 'product');
+            }
+
+            renderSide(container, items, type) {
+                container.innerHTML = '';
+                items.forEach((item, index) => {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'compound-wrapper';
+
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.min = 1;
+                    input.max = 10;
+                    input.value = 1;
+                    input.className = 'coefficient-input';
+                    input.dataset.type = type;
+                    input.dataset.index = index;
+
+                    input.addEventListener('input', (e) => this.handleCoefficientInput(e));
+
+                    const label = document.createElement('span');
+                    label.className = 'formula display-font';
+                    label.textContent = item.label;
+
+                    wrapper.appendChild(input);
+                    wrapper.appendChild(label);
+                    container.appendChild(wrapper);
+
+                    if (index < items.length - 1) {
+                        const plus = document.createElement('span');
+                        plus.textContent = '+';
+                        plus.style.margin = '0 5px';
+                        container.appendChild(plus);
+                    }
+                });
+            }
+
+            handleCoefficientInput(e) {
+                sound.play('change');
+                
+                const type = e.target.dataset.type;
+                const index = parseInt(e.target.dataset.index);
+                let val = parseInt(e.target.value);
+                if (isNaN(val) || val < 1) val = 1;
+                if (val > 10) val = 10;
+                e.target.value = val;
+
+                if (type === 'reactant') this.state.coefficients.reactants[index] = val;
+                else this.state.coefficients.products[index] = val;
+
+                this.updateBalancerState();
+            }
+
+            updateBalancerState() {
+                const eq = this.equationManager.getCurrentEquation();
+                const reactantsData = eq.reactants.map((r, i) => ({
+                    formula: r.formula,
+                    coefficient: this.state.coefficients.reactants[i]
+                }));
+                const productsData = eq.products.map((p, i) => ({
+                    formula: p.formula,
+                    coefficient: this.state.coefficients.products[i]
+                }));
+
+                const balanceStatus = Balancer.validateBalance(reactantsData, productsData);
+
+                this.visualizer.updateScales(balanceStatus);
+                this.updateMolecules(reactantsData, this.leftRenderer);
+                this.updateMolecules(productsData, this.rightRenderer);
+
+                if (balanceStatus.isBalanced && !this.state.currentEquationBalanced) {
+                    this.state.currentEquationBalanced = true;
+                    this.elements.successMsg.classList.remove('hidden');
+                    this.equationManager.markCompleted(this.equationManager.currentEquationIndex);
+                    
+                    sound.play('success');
+                    createConfetti();
+                    notify('🎉 أحسنت! المعادلة متوازنة!', 3000);
+                } else if (!balanceStatus.isBalanced) {
+                    this.state.currentEquationBalanced = false;
+                    this.elements.successMsg.classList.add('hidden');
+                }
+            }
+
+            updateMolecules(data, renderer) {
+                renderer.clear();
+                data.forEach(item => {
+                    const parsed = Balancer.parseFormula(item.formula);
+                    const group = renderer.renderGroup(item.formula, item.coefficient, parsed);
+                    renderer.container.appendChild(group);
+                });
+            }
+
+            showCompletionScreen() {
+                // Hide balancing mode
+                this.elements.balancingMode.classList.add('hidden');
+                this.elements.mainFooter.classList.add('hidden');
+
+                // Calculate stats
+                const totalTime = Math.round((Date.now() - this.state.startTime) / 1000);
+                const minutes = Math.floor(totalTime / 60);
+                const seconds = totalTime % 60;
+
+                document.getElementById('total-equations').textContent = equations.length;
+                document.getElementById('total-time').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                document.getElementById('accuracy-rate').textContent = '100%';
+
+                // Show completion screen
+                this.elements.completionScreen.classList.remove('hidden');
+
+                // Play completion sound and confetti
+                sound.play('complete');
+                createConfetti();
+                setTimeout(() => createConfetti(), 500);
+                setTimeout(() => createConfetti(), 1000);
+
+                notify('🏆 مبروك! أكملت جميع المعادلات!', 5000);
+            }
+
+            restart() {
+                this.equationManager.reset();
+                this.state.startTime = Date.now();
+                this.state.currentEquationBalanced = false;
+
+                // Show balancing mode
+                this.elements.balancingMode.classList.remove('hidden');
+                this.elements.mainFooter.classList.remove('hidden');
+                this.elements.completionScreen.classList.add('hidden');
+
+                this.loadEquation(0);
+                notify('🔄 تم إعادة التجربة من البداية!', 3000);
+            }
+        }
+
+        // Global restart function
+        function restartAll() {
+            sound.play('click');
+            app.restart();
+        }
+
+        // Initialize the app when DOM is loaded
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new App();
+        });
+    </script>
+</body>
+
+</html>

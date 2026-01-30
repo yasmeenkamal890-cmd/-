@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجربة الصلابة المعدنية - Metal Reactivity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --vinegar: #fef3c7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 15px;
+            padding-top: 100px;
+        }
+
+        /* Navigation Styles */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 1.8em;
+        }
+
+        .logo-text {
+            font-size: 1.2em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-back-btn {
+            padding: 8px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            background: linear-gradient(135deg, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 5px;
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .progress-bar-container span {
+            color: white;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .progress-value {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), #ec4899);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), #cbd5e1);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        /* Metal Items */
+        .metal-item {
+            background: rgba(255, 255, 255, 0.08);
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .metal-item:hover {
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        .metal-item.selected {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .metal-item.used {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .metal-item.used::after {
+            content: '✓ تم';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--success);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+
+        .metal-icon {
+            font-size: 2.2em;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .metal-icon.zinc {
+            background: linear-gradient(135deg, #94a3b8, #64748b);
+        }
+
+        .metal-icon.iron {
+            background: linear-gradient(135deg, #78716c, #57534e);
+        }
+
+        .metal-icon.magnesium {
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+        }
+
+        .metal-icon.copper {
+            background: linear-gradient(135deg, #fb923c, #ea580c);
+        }
+
+        .metal-info {
+            flex: 1;
+        }
+
+        .metal-name {
+            color: white;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .metal-activity {
+            font-size: 0.85em;
+            margin-top: 3px;
+        }
+
+        .metal-activity.high {
+            color: #22c55e;
+        }
+
+        .metal-activity.medium {
+            color: #eab308;
+        }
+
+        .metal-activity.low {
+            color: #f97316;
+        }
+
+        .metal-activity.none {
+            color: #ef4444;
+        }
+
+        /* Prediction */
+        .prediction-box {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pred-question {
+            color: white;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .pred-question span {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .pred-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pred-btn {
+            flex: 1;
+            padding: 15px 10px;
+            font-size: 1em;
+            font-weight: 700;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .pred-btn.bubbles {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+        }
+
+        .pred-btn.no-bubbles {
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: white;
+        }
+
+        .pred-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .pred-btn.selected {
+            border-color: white;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .pred-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 1.2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .start-btn:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(148, 163, 184, 0.1);
+            border: 1px solid rgba(203, 213, 225, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .info-box h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .info-box p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        /* Experiment Area */
+        .experiment-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .drop-zone {
+            padding: 15px;
+            border-radius: 20px;
+            border: 3px dashed transparent;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            border-color: var(--primary);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .drop-hint {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 15px;
+        }
+
+        /* Beaker */
+        .beaker-container {
+            position: relative;
+            width: 220px;
+            height: 320px;
+        }
+
+        .beaker {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 240px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: none;
+            border-radius: 0 0 25px 25px;
+            overflow: hidden;
+        }
+
+        .beaker::before {
+            content: '';
+            position: absolute;
+            top: -18px;
+            left: -18px;
+            right: -18px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-bottom: none;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .vinegar-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70%;
+            background: linear-gradient(180deg,
+                    rgba(254, 243, 199, 0.7) 0%,
+                    rgba(253, 224, 71, 0.8) 100%);
+            transition: all 0.3s;
+        }
+
+        .beaker-label {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-weight: 700;
+            font-size: 1.1em;
+            white-space: nowrap;
+        }
+
+        /* Metal piece in beaker */
+        .metal-piece {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            top: -60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            opacity: 0;
+            z-index: 20;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .metal-piece.zinc {
+            background: linear-gradient(135deg, #94a3b8, #64748b);
+        }
+
+        .metal-piece.iron {
+            background: linear-gradient(135deg, #78716c, #57534e);
+        }
+
+        .metal-piece.magnesium {
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+        }
+
+        .metal-piece.copper {
+            background: linear-gradient(135deg, #fb923c, #ea580c);
+        }
+
+        .metal-piece.visible {
+            opacity: 1;
+        }
+
+        .metal-piece.dropping {
+            animation: dropMetal 0.6s ease-in forwards;
+        }
+
+        @keyframes dropMetal {
+            0% {
+                top: -60px;
+                transform: translateX(-50%) rotate(0deg);
+            }
+
+            100% {
+                top: 50%;
+                transform: translateX(-50%) rotate(180deg);
+            }
+        }
+
+        .metal-piece.in-liquid {
+            top: 55% !important;
+            animation: metalBob 2s ease-in-out infinite;
+        }
+
+        @keyframes metalBob {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(-5px) rotate(3deg);
+            }
+        }
+
+        /* Bubbles Animation */
+        .bubbles-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .reaction-bubble {
+            position: absolute;
+            bottom: 30%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.3));
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        /* Different bubble intensities */
+        .bubbles-container.intensity-high .reaction-bubble {
+            animation: bubbleRise 0.8s ease-out forwards;
+        }
+
+        .bubbles-container.intensity-medium .reaction-bubble {
+            animation: bubbleRise 1.5s ease-out forwards;
+        }
+
+        .bubbles-container.intensity-low .reaction-bubble {
+            animation: bubbleRise 2.5s ease-out forwards;
+        }
+
+        .bubbles-container.intensity-none .reaction-bubble {
+            display: none;
+        }
+
+        @keyframes bubbleRise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(-150px) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* Fizz effect */
+        .fizz-effect {
+            position: absolute;
+            bottom: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.5), transparent);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .fizz-effect.active {
+            animation: fizzPulse 0.5s ease-out infinite;
+        }
+
+        @keyframes fizzPulse {
+            0% {
+                transform: translateX(-50%) scale(0.5);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateX(-50%) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Result Box */
+        .result-box {
+            width: 100%;
+            max-width: 380px;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-box.visible {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box.correct {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            border: 2px solid var(--success);
+        }
+
+        .result-box.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.3));
+            border: 2px solid var(--danger);
+            animation: fadeIn 0.5s, shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-10px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(10px);
+            }
+        }
+
+        .result-icon {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            color: white;
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+
+        .result-desc {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+        }
+
+        .reaction-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-top: 12px;
+        }
+
+        .reaction-indicator .bubbles-icon {
+            font-size: 1.5em;
+        }
+
+        .reaction-indicator span {
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Explanation */
+        .explanation {
+            width: 100%;
+            max-width: 380px;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(251, 191, 36, 0.15);
+            border: 2px solid var(--warning);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .explanation.visible {
+            display: block;
+            animation: fadeIn 0.5s 0.2s both;
+        }
+
+        .explanation h4 {
+            color: var(--warning);
+            margin-bottom: 8px;
+        }
+
+        .explanation p {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            display: none;
+            transition: all 0.3s;
+        }
+
+        .reset-btn.visible {
+            display: inline-block;
+            animation: fadeIn 0.5s 0.3s both;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(8, 145, 178, 0.4);
+        }
+
+        /* Restart All Button */
+        .restart-all-btn {
+            width: 100%;
+            padding: 18px;
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            display: none;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .restart-all-btn.visible {
+            display: block;
+            animation: fadeIn 0.5s, pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 10px 40px rgba(245, 158, 11, 0.6);
+            }
+        }
+
+        /* Completion Box */
+        .completion-box {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            border: 2px solid var(--success);
+            border-radius: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .completion-box.visible {
+            display: block;
+            animation: fadeIn 0.5s, celebrate 0.8s ease-out;
+        }
+
+        @keyframes celebrate {
+            0% {
+                transform: scale(0.8);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .completion-box .trophy {
+            font-size: 4em;
+            margin-bottom: 10px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .completion-box h3 {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .completion-box p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Summary */
+        .summary-box {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .summary-box.visible {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 12px;
+            overflow: hidden;
+            font-size: 0.9em;
+        }
+
+        .summary-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px 8px;
+        }
+
+        .summary-table td {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            padding: 10px 8px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 0.8em;
+            color: white;
+        }
+
+        .badge.high {
+            background: #22c55e;
+        }
+
+        .badge.medium {
+            background: #eab308;
+        }
+
+        .badge.low {
+            background: #f97316;
+        }
+
+        .badge.none {
+            background: #64748b;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Sound Button */
+        .sound-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🔬</span>
+                <span class="logo-text">مختبر العلوم</span>
+            </a>
+            <a href="index.html" class="nav-back-btn">
+                <span>➡️</span> العودة للرئيسية
+            </a>
+        </div>
+    </nav>
+
+    <div class="notification" id="notification"></div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+
+    <div class="container">
+        <header class="header">
+            <h1>⚗️ تجربة الصلابة المعدنية</h1>
+            <p>Metal Reactivity - تفاعل المعادن مع الأحماض</p>
+        </header>
+
+        <div class="progress-bar-container">
+            <span>📊 التقدم:</span>
+            <div class="progress-track">
+                <div class="progress-value" id="progressBar"></div>
+            </div>
+            <span id="progressText">0/4</span>
+        </div>
+
+        <div class="main-grid">
+            <!-- Left Panel -->
+            <div>
+                <div class="card">
+                    <div class="card-title">🔩 اختر المعدن</div>
+
+                    <div id="metalsContainer">
+                        <div class="metal-item" onclick="selectMetal('magnesium')" id="metal-magnesium">
+                            <div class="metal-icon magnesium">Mg</div>
+                            <div class="metal-info">
+                                <div class="metal-name">مغنيسيوم</div>
+                                <div class="metal-activity high">⚡ نشط جداً</div>
+                            </div>
+                        </div>
+
+                        <div class="metal-item" onclick="selectMetal('zinc')" id="metal-zinc">
+                            <div class="metal-icon zinc">Zn</div>
+                            <div class="metal-info">
+                                <div class="metal-name">زنك</div>
+                                <div class="metal-activity medium">⚡ نشط</div>
+                            </div>
+                        </div>
+
+                        <div class="metal-item" onclick="selectMetal('iron')" id="metal-iron">
+                            <div class="metal-icon iron">Fe</div>
+                            <div class="metal-info">
+                                <div class="metal-name">حديد</div>
+                                <div class="metal-activity low">⚡ أقل نشاطاً</div>
+                            </div>
+                        </div>
+
+                        <div class="metal-item" onclick="selectMetal('copper')" id="metal-copper">
+                            <div class="metal-icon copper">Cu</div>
+                            <div class="metal-info">
+                                <div class="metal-name">نحاس</div>
+                                <div class="metal-activity none">⚡ ضعيف النشاط</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="prediction-box">
+                        <p class="pred-question">ماذا سيحدث عند وضع <span id="selectedName">___</span> في الخل؟</p>
+                        <div class="pred-buttons">
+                            <button class="pred-btn bubbles" id="btnBubbles" onclick="setPrediction('bubbles')"
+                                disabled>
+                                🫧 ستظهر فقاعات
+                            </button>
+                            <button class="pred-btn no-bubbles" id="btnNoBubbles" onclick="setPrediction('none')"
+                                disabled>
+                                ❌ لن يحدث تغيير
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="start-btn" id="startBtn" onclick="startExperiment()" disabled>🚀 ابدأ
+                        التجربة</button>
+
+                    <div class="info-box">
+                        <h4>💡 معلومة:</h4>
+                        <p>كلما زاد نشاط المعدن، زادت سرعة وكمية فقاعات غاز الهيدروجين (H₂) الناتجة من التفاعل مع الحمض.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Summary -->
+                <div class="card summary-box" id="summaryBox">
+                    <div class="card-title">📊 ملخص النتائج</div>
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>المعدن</th>
+                                <th>النشاط</th>
+                                <th>النتيجة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Mg مغنيسيوم</td>
+                                <td><span class="badge high">نشط جداً</span></td>
+                                <td>🫧🫧🫧 فقاعات كثيرة</td>
+                            </tr>
+                            <tr>
+                                <td>Zn زنك</td>
+                                <td><span class="badge medium">نشط</span></td>
+                                <td>🫧🫧 فقاعات واضحة</td>
+                            </tr>
+                            <tr>
+                                <td>Fe حديد</td>
+                                <td><span class="badge low">أقل نشاطاً</span></td>
+                                <td>🫧 فقاعات قليلة</td>
+                            </tr>
+                            <tr>
+                                <td>Cu نحاس</td>
+                                <td><span class="badge none">ضعيف</span></td>
+                                <td>❌ لا تفاعل</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="completion-box" id="completionBox">
+                        <div class="trophy">🏆</div>
+                        <h3>أحسنت! أكملت جميع التجارب</h3>
+                        <p>تعلمت الفرق في نشاط المعادن وتفاعلها مع الأحماض</p>
+                    </div>
+
+                    <button class="restart-all-btn" id="restartAllBtn" onclick="restartAll()">🔄 إعادة جميع
+                        التجارب</button>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="card">
+                <div class="card-title">🧪 منطقة التجربة</div>
+
+                <div class="experiment-area">
+                    <div class="drop-zone" id="dropZone">
+                        <p class="drop-hint">👆 اختر معدن ثم اضغط "ابدأ التجربة"</p>
+
+                        <div class="beaker-container">
+                            <div class="beaker" id="beaker">
+                                <div class="vinegar-fill">
+                                    <div class="bubbles-container" id="bubblesContainer"></div>
+                                    <div class="fizz-effect" id="fizzEffect"></div>
+                                </div>
+                                <div class="metal-piece" id="metalPiece"></div>
+                            </div>
+                            <div class="beaker-label">🍶 خل (حمض)</div>
+                        </div>
+                    </div>
+
+                    <div class="result-box" id="resultBox">
+                        <div class="result-icon" id="resultIcon">🎉</div>
+                        <div class="result-title" id="resultTitle">النتيجة</div>
+                        <div class="result-desc" id="resultDesc">الوصف</div>
+                        <div class="reaction-indicator" id="reactionIndicator">
+                            <span class="bubbles-icon" id="bubblesIcon">🫧</span>
+                            <span id="reactionText">نوع التفاعل</span>
+                        </div>
+                    </div>
+
+                    <div class="explanation" id="explanationBox">
+                        <h4>💡 التفسير العلمي</h4>
+                        <p id="explanationText"></p>
+                    </div>
+
+                    <button class="reset-btn" id="resetBtn" onclick="resetExperiment()">🔄 جرب معدن آخر</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============== SOUND ===============
+        class Sound {
+            constructor() { this.ctx = null; this.muted = false; }
+            init() {
+                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            play(type) {
+                if (this.muted) return;
+                this.init();
+                const c = this.ctx, t = c.currentTime;
+
+                if (type === 'click') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.value = 800; o.type = 'sine';
+                    g.gain.setValueAtTime(0.1, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.05);
+                    o.start(); o.stop(t + 0.05);
+                }
+                if (type === 'success') {
+                    [523, 659, 784, 1047].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.1);
+                        g.gain.linearRampToValueAtTime(0.2, t + i * 0.1 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.1 + 0.3);
+                        o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.3);
+                    });
+                }
+                if (type === 'error') {
+                    [400, 350, 300].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sawtooth';
+                        g.gain.setValueAtTime(0, t + i * 0.12);
+                        g.gain.linearRampToValueAtTime(0.1, t + i * 0.12 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.12 + 0.15);
+                        o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.15);
+                    });
+                }
+                if (type === 'fizz') {
+                    const buf = c.createBuffer(1, c.sampleRate * 1, c.sampleRate);
+                    const d = buf.getChannelData(0);
+                    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.3));
+                    const n = c.createBufferSource(); n.buffer = buf;
+                    const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3000;
+                    const g = c.createGain(); g.gain.setValueAtTime(0.15, t); g.gain.linearRampToValueAtTime(0, t + 1);
+                    n.connect(f); f.connect(g); g.connect(c.destination); n.start();
+                }
+                if (type === 'bubbles') {
+                    for (let i = 0; i < 10; i++) {
+                        setTimeout(() => {
+                            if (this.muted) return;
+                            const o = c.createOscillator(), g = c.createGain();
+                            o.connect(g); g.connect(c.destination);
+                            o.frequency.setValueAtTime(600 + Math.random() * 800, c.currentTime);
+                            o.frequency.linearRampToValueAtTime(1500, c.currentTime + 0.05);
+                            o.type = 'sine';
+                            g.gain.setValueAtTime(0.05, c.currentTime);
+                            g.gain.linearRampToValueAtTime(0, c.currentTime + 0.05);
+                            o.start(); o.stop(c.currentTime + 0.05);
+                        }, i * 100);
+                    }
+                }
+                if (type === 'drop') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.setValueAtTime(500, t);
+                    o.frequency.linearRampToValueAtTime(200, t + 0.2);
+                    o.type = 'sine';
+                    g.gain.setValueAtTime(0.2, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.2);
+                    o.start(); o.stop(t + 0.2);
+                }
+                if (type === 'complete') {
+                    [523, 659, 784, 1047, 1319].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.15);
+                        g.gain.linearRampToValueAtTime(0.25, t + i * 0.15 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.15 + 0.4);
+                        o.start(t + i * 0.15); o.stop(t + i * 0.15 + 0.4);
+                    });
+                }
+            }
+            toggle() { this.muted = !this.muted; return this.muted; }
+        }
+
+        const sound = new Sound();
+        function toggleSound() {
+            const muted = sound.toggle();
+            document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+            notify(muted ? '🔇 الصوت مغلق' : '🔊 الصوت مفعّل');
+        }
+
+        // =============== DATA ===============
+        const metals = {
+            magnesium: {
+                name: 'المغنيسيوم',
+                symbol: 'Mg',
+                reactivity: 'high',
+                hasBubbles: true,
+                bubbleIntensity: 'high',
+                resultText: 'فقاعات كثيرة وسريعة',
+                explain: 'المغنيسيوم معدن نشط جداً، يتفاعل بسرعة مع الحمض (الخل) وينتج غاز الهيدروجين (H₂) بكميات كبيرة. المعادلة: Mg + 2HCl → MgCl₂ + H₂'
+            },
+            zinc: {
+                name: 'الزنك',
+                symbol: 'Zn',
+                reactivity: 'medium',
+                hasBubbles: true,
+                bubbleIntensity: 'medium',
+                resultText: 'فقاعات واضحة',
+                explain: 'الزنك معدن نشط، يتفاعل مع الحمض ويظهر فقاعات واضحة من غاز الهيدروجين. التفاعل أبطأ من المغنيسيوم. المعادلة: Zn + 2HCl → ZnCl₂ + H₂'
+            },
+            iron: {
+                name: 'الحديد',
+                symbol: 'Fe',
+                reactivity: 'low',
+                hasBubbles: true,
+                bubbleIntensity: 'low',
+                resultText: 'فقاعات قليلة جداً',
+                explain: 'الحديد معدن أقل نشاطاً، يتفاعل ببطء شديد مع الخل، فتظهر فقاعات قليلة جداً. يحتاج وقتاً أطول للتفاعل.'
+            },
+            copper: {
+                name: 'النحاس',
+                symbol: 'Cu',
+                reactivity: 'none',
+                hasBubbles: false,
+                bubbleIntensity: 'none',
+                resultText: 'لا تظهر فقاعات',
+                explain: 'النحاس معدن ضعيف النشاط بالنسبة للخل (حمض ضعيف)، لا يتفاعل معه، لذلك لا تظهر أي فقاعات. النحاس يحتاج أحماض أقوى للتفاعل.'
+            }
+        };
+
+        let selected = null;
+        let prediction = null;
+        let done = [];
+        let busy = false;
+        let bubblesInterval = null;
+
+        // =============== NOTIFY ===============
+        function notify(msg, dur = 2500) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), dur);
+        }
+
+        // =============== PROGRESS ===============
+        function updateProgress() {
+            const pct = (done.length / 4) * 100;
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressText').textContent = done.length + '/4';
+
+            if (done.length === 4) {
+                document.getElementById('summaryBox').classList.add('visible');
+                document.getElementById('completionBox').classList.add('visible');
+                document.getElementById('restartAllBtn').classList.add('visible');
+                sound.play('complete');
+                createConfetti();
+                createConfetti();
+                notify('🏆 أحسنت! أكملت جميع التجارب!', 4000);
+            }
+        }
+
+        // =============== SELECT METAL ===============
+        function selectMetal(metal) {
+            if (busy) return;
+            if (document.getElementById('metal-' + metal).classList.contains('used')) {
+                notify('⚠️ جربت هذا المعدن من قبل!');
+                return;
+            }
+            sound.play('click');
+            selected = metal;
+
+            document.querySelectorAll('.metal-item').forEach(el => el.classList.remove('selected'));
+            document.getElementById('metal-' + metal).classList.add('selected');
+            document.getElementById('selectedName').textContent = metals[metal].name;
+
+            document.getElementById('btnBubbles').disabled = false;
+            document.getElementById('btnNoBubbles').disabled = false;
+
+            prediction = null;
+            document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('startBtn').disabled = true;
+
+            hideResults();
+            resetBeaker();
+        }
+
+        // =============== SET PREDICTION ===============
+        function setPrediction(pred) {
+            if (!selected) { notify('⚠️ اختر معدن أولاً!'); return; }
+            sound.play('click');
+            prediction = pred;
+
+            document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById(pred === 'bubbles' ? 'btnBubbles' : 'btnNoBubbles').classList.add('selected');
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        // =============== START EXPERIMENT ===============
+        function startExperiment() {
+            if (!selected || !prediction || busy) return;
+            busy = true;
+            sound.play('click');
+
+            const metal = metals[selected];
+            const piece = document.getElementById('metalPiece');
+
+            piece.className = 'metal-piece ' + selected;
+            piece.textContent = metal.symbol;
+            piece.classList.add('visible');
+
+            document.getElementById('startBtn').disabled = true;
+
+            // Drop animation
+            piece.classList.add('dropping');
+            sound.play('drop');
+
+            setTimeout(() => {
+                piece.classList.remove('dropping');
+                piece.classList.add('in-liquid');
+
+                // Start reaction
+                if (metal.hasBubbles) {
+                    startBubbles(metal.bubbleIntensity);
+                    sound.play('fizz');
+                    if (metal.bubbleIntensity === 'high') {
+                        document.getElementById('fizzEffect').classList.add('active');
+                    }
+                }
+
+                // Show result after reaction time
+                const reactionTime = metal.bubbleIntensity === 'high' ? 2000 :
+                    metal.bubbleIntensity === 'medium' ? 2500 :
+                        metal.bubbleIntensity === 'low' ? 3000 : 1500;
+
+                setTimeout(() => {
+                    showResult();
+                }, reactionTime);
+
+            }, 600);
+        }
+
+        // =============== BUBBLES ===============
+        function startBubbles(intensity) {
+            const container = document.getElementById('bubblesContainer');
+            container.innerHTML = '';
+            container.className = 'bubbles-container intensity-' + intensity;
+
+            if (intensity === 'none') return;
+
+            const count = intensity === 'high' ? 30 : intensity === 'medium' ? 15 : 5;
+            const interval = intensity === 'high' ? 100 : intensity === 'medium' ? 200 : 500;
+
+            let created = 0;
+            bubblesInterval = setInterval(() => {
+                if (created >= count) {
+                    clearInterval(bubblesInterval);
+                    return;
+                }
+                createBubble(container, intensity);
+                created++;
+                if (intensity !== 'low') sound.play('bubbles');
+            }, interval);
+        }
+
+        function createBubble(container, intensity) {
+            const bubble = document.createElement('div');
+            bubble.className = 'reaction-bubble';
+            const size = intensity === 'high' ? 8 + Math.random() * 12 :
+                intensity === 'medium' ? 6 + Math.random() * 8 :
+                    4 + Math.random() * 4;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.left = (30 + Math.random() * 40) + '%';
+            bubble.style.animationDelay = Math.random() * 0.3 + 's';
+            container.appendChild(bubble);
+            setTimeout(() => bubble.remove(), 3000);
+        }
+
+        function stopBubbles() {
+            if (bubblesInterval) clearInterval(bubblesInterval);
+            document.getElementById('fizzEffect').classList.remove('active');
+        }
+
+        // =============== SHOW RESULT ===============
+        function showResult() {
+            stopBubbles();
+
+            const metal = metals[selected];
+            const correct = (prediction === 'bubbles' && metal.hasBubbles) ||
+                (prediction === 'none' && !metal.hasBubbles);
+
+            const resultBox = document.getElementById('resultBox');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDesc = document.getElementById('resultDesc');
+            const bubblesIcon = document.getElementById('bubblesIcon');
+            const reactionText = document.getElementById('reactionText');
+
+            // Set reaction indicator
+            if (metal.hasBubbles) {
+                bubblesIcon.textContent = metal.bubbleIntensity === 'high' ? '🫧🫧🫧' :
+                    metal.bubbleIntensity === 'medium' ? '🫧🫧' : '🫧';
+            } else {
+                bubblesIcon.textContent = '❌';
+            }
+            reactionText.textContent = metal.resultText;
+
+            if (correct) {
+                resultBox.className = 'result-box visible correct';
+                resultIcon.textContent = '🎉';
+                resultTitle.textContent = 'إجابة صحيحة!';
+                resultDesc.textContent = 'توقعت بشكل صحيح ما سيحدث لـ' + metal.name;
+                sound.play('success');
+                createConfetti();
+            } else {
+                resultBox.className = 'result-box visible wrong';
+                resultIcon.textContent = '❌';
+                resultTitle.textContent = 'إجابة خاطئة';
+                resultDesc.textContent = metal.name + ': ' + metal.resultText;
+                sound.play('error');
+            }
+
+            document.getElementById('explanationText').textContent = metal.explain;
+            document.getElementById('explanationBox').classList.add('visible');
+            document.getElementById('resetBtn').classList.add('visible');
+
+            if (!done.includes(selected)) {
+                done.push(selected);
+                document.getElementById('metal-' + selected).classList.add('used');
+                updateProgress();
+            }
+            busy = false;
+        }
+
+        // =============== HIDE RESULTS ===============
+        function hideResults() {
+            document.getElementById('resultBox').classList.remove('visible', 'correct', 'wrong');
+            document.getElementById('explanationBox').classList.remove('visible');
+            document.getElementById('resetBtn').classList.remove('visible');
+        }
+
+        // =============== RESET BEAKER ===============
+        function resetBeaker() {
+            const piece = document.getElementById('metalPiece');
+            piece.className = 'metal-piece';
+
+            const container = document.getElementById('bubblesContainer');
+            container.innerHTML = '';
+            container.className = 'bubbles-container';
+
+            document.getElementById('fizzEffect').classList.remove('active');
+            stopBubbles();
+        }
+
+        // =============== RESET SINGLE ===============
+        function resetExperiment() {
+            sound.play('click');
+            selected = null;
+            prediction = null;
+
+            document.querySelectorAll('.metal-item').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+
+            document.getElementById('selectedName').textContent = '___';
+            document.getElementById('btnBubbles').disabled = true;
+            document.getElementById('btnNoBubbles').disabled = true;
+            document.getElementById('startBtn').disabled = true;
+
+            resetBeaker();
+            hideResults();
+        }
+
+        // =============== RESTART ALL ===============
+        function restartAll() {
+            sound.play('click');
+            selected = null;
+            prediction = null;
+            done = [];
+            busy = false;
+
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressText').textContent = '0/4';
+
+            document.querySelectorAll('.metal-item').forEach(el => {
+                el.classList.remove('selected', 'used');
+            });
+            document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+
+            document.getElementById('selectedName').textContent = '___';
+            document.getElementById('btnBubbles').disabled = true;
+            document.getElementById('btnNoBubbles').disabled = true;
+            document.getElementById('startBtn').disabled = true;
+
+            resetBeaker();
+            hideResults();
+
+            document.getElementById('summaryBox').classList.remove('visible');
+            document.getElementById('completionBox').classList.remove('visible');
+            document.getElementById('restartAllBtn').classList.remove('visible');
+
+            notify('🔄 تم إعادة جميع التجارب! ابدأ من جديد', 3000);
+        }
+
+        // =============== CONFETTI ===============
+        function createConfetti() {
+            const colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', '#22c55e'];
+            for (let i = 0; i < 50; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDelay = Math.random() * 1 + 's';
+                c.style.animationDuration = (2 + Math.random() * 2) + 's';
+                if (Math.random() > 0.5) c.style.borderRadius = '50%';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4000);
+            }
+        }
+
+        // =============== INIT ===============
+        document.addEventListener('DOMContentLoaded', () => {
+            notify('👋 مرحباً! اختر معدن وتوقع هل سيتفاعل مع الخل', 4000);
+        });
+    </script>
+
+</body>
+
+</html>

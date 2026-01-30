@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكي التجارب العلمية التفاعلية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #cbd5e1;
+            --accent: #e2e8f0;
+            --dark: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --fire: #ff6b35;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(148, 163, 184, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* =============== ANIMATED BACKGROUND =============== */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        .particle:nth-child(1) {
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 20s;
+        }
+
+        .particle:nth-child(2) {
+            left: 20%;
+            animation-delay: 2s;
+            animation-duration: 25s;
+        }
+
+        .particle:nth-child(3) {
+            left: 30%;
+            animation-delay: 4s;
+            animation-duration: 18s;
+        }
+
+        .particle:nth-child(4) {
+            left: 40%;
+            animation-delay: 1s;
+            animation-duration: 22s;
+        }
+
+        .particle:nth-child(5) {
+            left: 50%;
+            animation-delay: 3s;
+            animation-duration: 19s;
+        }
+
+        .particle:nth-child(6) {
+            left: 60%;
+            animation-delay: 5s;
+            animation-duration: 21s;
+        }
+
+        .particle:nth-child(7) {
+            left: 70%;
+            animation-delay: 2s;
+            animation-duration: 24s;
+        }
+
+        .particle:nth-child(8) {
+            left: 80%;
+            animation-delay: 4s;
+            animation-duration: 17s;
+        }
+
+        .particle:nth-child(9) {
+            left: 90%;
+            animation-delay: 1s;
+            animation-duration: 23s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* =============== NAVIGATION =============== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 12, 41, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+            transition: all 0.3s;
+        }
+
+        nav.scrolled {
+            padding: 10px 30px;
+            background: rgba(15, 12, 41, 0.95);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 2em;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .logo-text {
+            font-size: 1.3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            animation: pulse 2s ease-in-out infinite;
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+
+            .nav-links,
+            .nav-cta {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+
+        /* =============== HERO SECTION =============== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 20px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content {
+            max-width: 900px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(148, 163, 184, 0.2);
+            border: 1px solid rgba(203, 213, 225, 0.3);
+            box-shadow: 0 0 20px rgba(148, 163, 184, 0.2);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.9em;
+            margin-bottom: 25px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .hero h1 {
+            font-size: 3.5em;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.8s ease-out 0.1s both;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.3em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 40px;
+            line-height: 1.8;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .btn-primary {
+            padding: 18px 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            position: relative;
+            overflow: hidden;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(148, 163, 184, 0.5);
+        }
+
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-secondary {
+            padding: 18px 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            color: white;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hero Stats */
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 60px;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--success), #34d399);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95em;
+            margin-top: 5px;
+        }
+
+        /* =============== ABOUT SECTION =============== */
+        .about {
+            padding: 100px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        @media (max-width: 900px) {
+            .about-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        .about-content h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .about-content h2 span {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .about-content p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .features-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-5px);
+        }
+
+        .feature-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+        }
+
+        .feature-text h4 {
+            font-size: 1em;
+            margin-bottom: 3px;
+        }
+
+        .feature-text p {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.5);
+            margin: 0;
+        }
+
+        .about-image {
+            position: relative;
+        }
+
+        .about-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .about-card-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .about-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .about-card p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95em;
+        }
+
+        /* Floating elements */
+        .floating-element {
+            position: absolute;
+            font-size: 2em;
+            opacity: 0.2;
+            animation: floatAround 8s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            top: 20%;
+            right: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            top: 60%;
+            right: 5%;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            top: 40%;
+            left: 5%;
+            animation-delay: 4s;
+        }
+
+        @keyframes floatAround {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+        }
+
+        /* =============== EXPERIMENTS SECTION =============== */
+        .experiments {
+            padding: 100px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 60px;
+        }
+
+        .section-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--warning), var(--fire));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .section-header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1em;
+        }
+
+        /* Experiments Grid */
+        .experiments-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        @keyframes cardFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .experiment-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .experiment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .experiment-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .experiment-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 50px rgba(148, 163, 184, 0.4);
+            animation: cardFloat 3s ease-in-out infinite;
+        }
+
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .experiment-card:hover .card-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Different colors for different experiments */
+        .experiment-card.chemistry .card-icon {
+            background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+        }
+
+        .experiment-card.physics .card-icon {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        }
+
+        .experiment-card.fire .card-icon {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+        }
+
+        .experiment-card.electric .card-icon {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        }
+
+        .card-category {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            font-size: 0.75em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 12px;
+        }
+
+        .experiment-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .experiment-card p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-difficulty {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .difficulty-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .difficulty-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .difficulty-dot.active {
+            background: var(--success);
+        }
+
+        .difficulty-dot.active.medium {
+            background: var(--warning);
+        }
+
+        .difficulty-dot.active.hard {
+            background: var(--danger);
+        }
+
+        .card-arrow {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .experiment-card:hover .card-arrow {
+            background: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        /* =============== CTA SECTION =============== */
+        .cta-section {
+            padding: 100px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-box {
+            max-width: 900px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(148, 163, 184, 0.2), rgba(203, 213, 225, 0.2));
+            border: 1px solid rgba(203, 213, 225, 0.3);
+            box-shadow: 0 0 40px rgba(148, 163, 184, 0.3);
+            border-radius: 30px;
+            padding: 60px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(148, 163, 184, 0.15) 0%, transparent 70%);
+            animation: rotateBg 20s linear infinite;
+        }
+
+        @keyframes rotateBg {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .cta-box h2 {
+            font-size: 2.2em;
+            margin-bottom: 15px;
+        }
+
+        .cta-box p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        /* =============== FOOTER =============== */
+        footer {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 60px 20px 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 900px) {
+            .footer-top {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .footer-top {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        .footer-brand .logo {
+            margin-bottom: 15px;
+            justify-content: flex-start;
+        }
+
+        @media (max-width: 600px) {
+            .footer-brand .logo {
+                justify-content: center;
+            }
+        }
+
+        .footer-brand p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.95em;
+            line-height: 1.7;
+        }
+
+        .footer-links h4 {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            padding-right: 5px;
+        }
+
+        .footer-bottom {
+            padding-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-bottom p {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9em;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* =============== SCROLL TO TOP =============== */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.3em;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        /* =============== LOADING ANIMATION =============== */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-icon {
+            font-size: 4em;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .loader-text {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin: 20px auto 0;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 2px;
+            animation: loadProgress 1.5s ease-out forwards;
+        }
+
+        @keyframes loadProgress {
+            to {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-content">
+            <div class="loader-icon">🧪</div>
+            <div class="loader-text">جاري تحميل التجارب...</div>
+            <div class="loader-bar">
+                <div class="loader-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Animated Background -->
+    <div class="bg-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">🔬</span>
+                <span class="logo-text">مختبر العلوم</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#home">الرئيسية</a></li>
+                <li><a href="#about">حول البرنامج</a></li>
+                <li><a href="#experiments">التجارب</a></li>
+            </ul>
+            <button class="nav-cta" onclick="scrollToExperiments()">ابدأ التعلم</button>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="hero-badge-dot"></span>
+                <span>منصة تعليمية تفاعلية</span>
+            </div>
+            <h1 style="color: whitesmoke;">
+                اكتشف عالم <span>العلوم</span><br>
+                بطريقة ممتعة وتفاعلية
+            </h1>
+            <p style="color: whitesmoke;">
+                تعلّم الكيمياء والفيزياء من خلال تجارب محاكاة تفاعلية مصممة خصيصاً
+                لتجعل فهم المفاهيم العلمية أسهل وأكثر متعة
+            </p>
+            <div class="hero-buttons">
+                <button class="btn-primary" onclick="scrollToExperiments()">
+                    <span>🚀</span>
+                    ابدأ التجارب الآن
+                </button>
+                <button class="btn-secondary" onclick="scrollToAbout()">
+                    <span>📖</span>
+                    تعرف علينا
+                </button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number">11+</div>
+                    <div class="stat-label">تجربة تفاعلية</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">مستويات صعوبة</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">∞</div>
+                    <div class="stat-label">إعادة التجربة</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="floating-element">⚗️</div>
+        <div class="floating-element">🔋</div>
+        <div class="floating-element">🧲</div>
+
+        <div class="about-container">
+            <div class="about-content">
+                <h2 style="color: rgb(248, 247, 245);">لماذا <span>مختبر العلوم</span>؟</h2>
+                <p>
+                    نؤمن بأن التعلم الفعّال يأتي من خلال التجربة والاكتشاف. لذلك صممنا
+                    هذه المنصة لتوفر بيئة آمنة وممتعة لاستكشاف المفاهيم العلمية من خلال
+                    محاكاة تفاعلية عالية الجودة.
+                </p>
+                <div class="features-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">🎮</div>
+                        <div class="feature-text">
+                            <h4 style="color: rgb(248, 247, 245);">تفاعل كامل</h4>
+                            <p>تحكم في التجربة واختبر فرضياتك</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-text">
+                            <h4 style="color: rgb(248, 247, 245);">نتائج فورية</h4>
+                            <p>شاهد النتائج والتفسيرات العلمية مباشرة</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🔄</div>
+                        <div class="feature-text">
+                            <h4 style="color: rgb(248, 247, 245);">تكرار غير محدود</h4>
+                            <p>أعد التجربة حتى تفهم المفهوم تماماً</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📱</div>
+                        <div class="feature-text">
+                            <h4 style="color: rgb(248, 247, 245);">يعمل على جميع الأجهزة</h4>
+                            <p>كمبيوتر، تابلت، أو هاتف</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="about-image">
+                <div class="about-card">
+                    <div class="about-card-icon">🧪</div>
+                    <h3 style="color: rgb(248, 247, 245);">تعلم بالتجربة</h3>
+                    <p>أفضل طريقة لفهم العلوم هي أن تجربها بنفسك. منصتنا توفر لك هذه الفرصة بشكل آمن وممتع.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experiments Section -->
+    <section class="experiments" id="experiments">
+        <div class="section-header">
+            <span class="section-badge">🧪 التجارب المتاحة</span>
+            <h2 style="color: rgb(248, 247, 245);">اختر تجربتك</h2>
+            <p>مجموعة متنوعة من التجارب العلمية التفاعلية في الكيمياء والفيزياء</p>
+        </div>
+
+        <div class="experiments-grid">
+
+             <!-- تجربة الدائرة الكهربائية -->
+            <div class="experiment-card electric" onclick="GoToElectricCircuits()">
+                <div class="card-icon">⚡</div>
+                <span class="card-category">فيزياء • الكهرباء</span>
+                <h3 style="color: rgb(248, 247, 245);">تجربة الدوائر الكهربائية</h3>
+                <p>فهم الدائرة الكهربائية المفتوحة والمغلقة والتوصيل على التوالي والتوازي.</p>
+                <div class="card-footer">
+                    <div class="card-difficulty">
+                        <span>المستوى:</span>
+                        <div class="difficulty-dots">
+                            <span class="difficulty-dot active"></span>
+                            <span class="difficulty-dot active medium"></span>
+                            <span class="difficulty-dot active hard"></span>
+                        </div>
+                    </div>
+                    <div onclick="GoToElectricCircuits()" class="card-arrow">←</div>
+                </div>
+            </div>
+            <!-- تجربة الطفو والغرق -->
+            <div class="experiment-card physics" onclick="GoToFloating()">
+                <div class="card-icon">🌊</div>
+                <span class="card-category">فيزياء • الكثافة</span>
+                <h3 style="color: rgb(248, 247, 245);">تجربة الطفو والغرق</h3>
+                <p>التعرّف على مفهوم الكثافة وتأثيرها على طفو وغرق الأجسام في السوائل المختلفة.</p>
+                <div class="card-footer">
+                    <div class="card-difficulty">
+                        <span>المستوى:</span>
+                        <div class="difficulty-dots">
+                            <span class="difficulty-dot active"></span>
+                            <span class="difficulty-dot"></span>
+                            <span class="difficulty-dot"></span>
+                        </div>
+                    </div>
+                    <div onclick="GoToFloating()" class="card-arrow">←</div>
+                </div>
+            </div>
+
+            <!-- تجربة الحموضة والقلوية -->
+            <div class="experiment-card chemistry" onclick="GoToHP()">
+                <div class="card-icon">🧫</div>
+                <span class="card-category">كيمياء • pH</span>
+                <h3 style="color: rgb(248, 247, 245);">تجربة الحموضة والقلوية</h3>
+                <p>فهم مقياس pH والتمييز بين المواد الحمضية والقاعدية باستخدام الكواشف.</p>
+                <div class="card-footer">
+                    <div class="card-difficulty">
+                        <span>المستوى:</span>
+                        <div class="difficulty-dots">
+                            <span class="difficulty-dot active"></span>
+                            <span class="difficulty-dot active medium"></span>
+                            <span class="difficulty-dot"></span>
+                        </div>
+                    </div>
+                    <div onclick="GoToHP()" class="card-arrow">←</div>
+                </div>
+            </div>
+
+            <!-- تجربة الصلابة المعدنية -->
+            <div class="experiment-card physics" onclick="GoToMetalReativity()">
+                <div class="card-icon">⚙️</div>
+                <span class="card-category">فيزياء • المعادن</span>
+                <h3 style="color: rgb(248, 247, 245);">تجربة الصلابة المعدنية</h3>
+                <p>التعرّف على صلابة المعادن المختلفة ومقارنة خواصها الفيزيائية.</p>
+                <div class="card-footer">
+                    <div class="card-difficulty">
+                        <span>المستوى:</span>
+                        <div class="difficulty-dots">
+                            <span class="difficulty-dot active"></span>
+                            <span class="difficulty-dot"></span>
+                            <span class="difficulty-dot"></span>
+                        </div>
+                    </div>
+                    <div onclick="GoToMetalReativity()" class="card-arrow">←</div>
+                </div>
+            </div>
+ 
+            <div class="experiment-card physics" onclick="GoToElectric()">
+                <div class="card-icon">⚙️</div>
+                <span class="card-category">تجربة المجال المغناطيسي</span>
+              <h3 style="color: rgb(248, 247, 245);">تجربة المجال المغناطيسي</h3>
+    <p>التعرّف على خصائص المجال المغناطيسي وخطوط القوى.</p>
+                <div class="card-footer">
+                  
+                    <div onclick="GoToElectric()" class="card-arrow">←</div>
+                </div>
+            </div>
+              <!-- تجربة الصلابة المعدنية -->
+            <div class="experiment-card physics" onclick="GoToLight()">
+                <div class="card-icon">⚙️</div>
+                <span class="card-category">فيزياء • المنشور</span>
+                <h3 style="color: rgb(248, 247, 245);">تجربة انكسار الضوء - المنشور الزجاجي</h3>
+                <!-- <p>التعرّف على صلابة المعادن المختلفة ومقارنة خواصها الفيزيائية.</p> -->
+                <div class="card-footer">
+                  
+                    <div onclick="GoToLight()" class="card-arrow">←</div>
+                </div>
+            </div>
+              <!-- تجربة الصلابة المعدنية -->
+            <div class="experiment-card physics" onclick="GoToNewton()">
+                <div class="card-icon">⚙️</div>
+                <span class="card-category">فيزياء •نيوتن</span>
+              <h3 style="color: rgb(248, 247, 245);">تجربة قوانين نيوتن للحركة</h3>
+    <p>التعرّف على قوانين نيوتن.</p>
+                <div class="card-footer">
+                  
+                    <div onclick="GoToNewton()" class="card-arrow">←</div>
+                </div>
+            </div>
+            <!-- تجربة الترسيب -->
+            <div class="experiment-card chemistry" onclick="GoToPreciptionReation()">
+                <div class="card-icon">🧪</div>
+                <span class="card-category">كيمياء • التفاعلات</span>
+                <h3 style="color: rgb(248, 247, 245);">تجربة الترسيب</h3>
+                <p>مشاهدة تكوّن راسب أبيض ناتج عن تفاعل محلولين كيميائيين معاً.</p>
+                <div class="card-footer">
+                    <div class="card-difficulty">
+                        <span>المستوى:</span>
+                        <div class="difficulty-dots">
+                            <span class="difficulty-dot active"></span>
+                            <span class="difficulty-dot"></span>
+                            <span class="difficulty-dot"></span>
+                        </div>
+                    </div>
+                    <div onclick="GoToPreciptionReation()" class="card-arrow">←</div>
+                </div>
+            </div>
+
+           
+
+            <!-- تجربة الاشتعال -->
+            <div class="experiment-card fire" onclick="GoToCombustion()">
+                <div class="card-icon">🔥</div>
+                <span class="card-category">كيمياء • الاحتراق</span>
+                <h3 style="color: rgb(248, 247, 245);">تجربة الاشتعال الكيميائي</h3>
+                <p>التعرّف على تفاعل الاحتراق ودور الأكسجين في عملية الاشتعال.</p>
+                <div class="card-footer">
+                    <div class="card-difficulty">
+                        <span>المستوى:</span>
+                        <div class="difficulty-dots">
+                            <span class="difficulty-dot active"></span>
+                            <span class="difficulty-dot active medium"></span>
+                            <span class="difficulty-dot"></span>
+                        </div>
+                    </div>
+                    <div onclick="GoToCombustion()" class="card-arrow">←</div>
+                </div>
+            </div>
+
+            <!-- موازنة المعادلات -->
+            <div class="experiment-card chemistry" onclick="GoToApp()">
+                <div class="card-icon">⚖️</div>
+                <span class="card-category">كيمياء • المعادلات</span>
+                <h3 style="color: rgb(248, 247, 245);">التدريب على موازنة المعادلات</h3>
+                <p>التدرّب على موازنة المعادلات الكيميائية وفهم قانون حفظ الكتلة.</p>
+                <div class="card-footer">
+                    <div class="card-difficulty">
+                        <span>المستوى:</span>
+                        <div class="difficulty-dots">
+                            <span class="difficulty-dot active"></span>
+                            <span class="difficulty-dot active medium"></span>
+                            <span class="difficulty-dot active hard"></span>
+                        </div>
+                    </div>
+                    <div onclick="GoToApp()" class="card-arrow">←</div>
+                </div>
+            </div>
+
+            <!-- مخططات العلاقات العلمية -->
+            <div class="experiment-card physics" onclick="GoToRelations()">
+                <div class="card-icon">📈</div>
+                <span class="card-category">فيزياء • علاقات رياضية</span>
+                <h3 style="color: rgb(248, 247, 245);">مخططات العلاقات العلمية</h3>
+                <p>استكشاف العلاقات بين المتغيرات العلمية المختلفة وكيفية تمثيلها بيانياً.</p>
+                <div class="card-footer">
+                    <div class="card-difficulty">
+                        <span>المستوى:</span>
+                        <div class="difficulty-dots">
+                            <span class="difficulty-dot active"></span>
+                            <span class="difficulty-dot active medium"></span>
+                            <span class="difficulty-dot"></span>
+                        </div>
+                    </div>
+                    <div onclick="GoToRelations()" class="card-arrow">←</div>
+                </div>
+            </div>
+
+            <!-- المتفاعل المحدد والفائض -->
+            <!-- <div class="experiment-card chemistry" onclick="openExperiment('reaction')">
+            <div class="card-icon">🔬</div>
+            <span class="card-category">كيمياء • التفاعلات</span>
+            <h3>تجربة المتفاعل المحدِّد والفائض</h3>
+            <p>التعرّف على المتفاعل المحدِّد والفائض وتحديد الكميات المستخدمة والمتبقية.</p>
+            <div class="card-footer">
+                <div class="card-difficulty">
+                    <span>المستوى:</span>
+                    <div class="difficulty-dots">
+                        <span class="difficulty-dot active"></span>
+                        <span class="difficulty-dot active medium"></span>
+                        <span class="difficulty-dot active hard"></span>
+                    </div>
+                </div>
+                <div class="card-arrow">←</div>
+            </div>
+        </div> -->
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-box">
+            <div class="cta-content">
+                <div class="cta-icon">🎓</div>
+                <h2 style="color: rgb(248, 247, 245);">جاهز لبدء رحلة التعلم؟</h2>
+                <p>اختر أي تجربة من القائمة أعلاه وابدأ في استكشاف عالم العلوم الممتع!</p>
+                <button class="btn-primary" onclick="scrollToExperiments()">
+                    <span>🧪</span>
+                    استكشف التجارب
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <span class="logo-icon">🔬</span>
+                        <span class="logo-text">مختبر العلوم</span>
+                    </a>
+                    <p>منصة تعليمية تفاعلية لتعلم الكيمياء والفيزياء من خلال تجارب محاكاة ممتعة وآمنة.</p>
+                </div>
+                <div class="footer-links">
+                    <h4 style="color: rgb(248, 247, 245);">روابط سريعة</h4>
+                    <ul>
+                        <li><a href="#home">الرئيسية</a></li>
+                        <li><a href="#about">حول البرنامج</a></li>
+                        <li><a href="#experiments">التجارب</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4 style="color: rgb(248, 247, 245);">التجارب</h4>
+                    <ul>
+                        <li><a href="#" onclick="openExperiment('float')">الطفو والغرق</a></li>
+                        <li><a href="#" onclick="openExperiment('ph')">الحموضة والقلوية</a></li>
+                        <li><a href="#" onclick="openExperiment('electric')">الدوائر الكهربائية</a></li>
+                        <li><a href="#" onclick="openExperiment('combustion')">الاشتعال</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4 style="color: rgb(248, 247, 245);">المواد</h4>
+                    <ul>
+                        <li><a href="#">الكيمياء</a></li>
+                        <li><a href="#">الفيزياء</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 مختبر العلوم التفاعلي. جميع الحقوق محفوظة.</p>
+              
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-top" id="scrollTop" onclick="scrollToTop()">↑</button>
+
+    <script>
+        // Page Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('pageLoader').classList.add('hidden');
+            }, 1500);
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            const scrollTop = document.getElementById('scrollTop');
+
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+                scrollTop.classList.add('visible');
+            } else {
+                navbar.classList.remove('scrolled');
+                scrollTop.classList.remove('visible');
+            }
+        });
+
+        // Smooth scroll functions
+        function scrollToExperiments() {
+            document.getElementById('experiments').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToAbout() {
+            document.getElementById('about').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Open experiment
+        function openExperiment(name) {
+            const experiments = {
+                'float': { name: 'تجربة الطفو والغرق', file: 'float.html' },
+                'ph': { name: 'تجربة الحموضة والقلوية', file: 'ph.html' },
+                'hardness': { name: 'تجربة الصلابة المعدنية', file: 'hardness.html' },
+                'precipitation': { name: 'تجربة الترسيب', file: 'precipitation.html' },
+                'electric': { name: 'تجربة الدوائر الكهربائية', file: 'electric.html' },
+                'combustion': { name: 'تجربة الاشتعال الكيميائي', file: 'combustion.html' },
+                'balance': { name: 'موازنة المعادلات', file: 'balance.html' },
+                'reaction': { name: 'المتفاعل المحدد والفائض', file: 'reaction.html' }
+            };
+
+            const exp = experiments[name];
+            if (exp) {
+                // يمكن تغيير هذا لفتح الصفحة مباشرة
+                // window.location.href = exp.file;
+
+                // أو عرض رسالة مؤقتة
+                showNotification(`🧪 جاري فتح ${exp.name}...`);
+
+                // محاكاة التحميل ثم الانتقال
+                setTimeout(() => {
+                    // window.location.href = exp.file;
+                    alert(`سيتم فتح: ${exp.name}\n\nملف: ${exp.file}`);
+                }, 500);
+            }
+        }
+
+        // Notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            z-index: 10000;
+            animation: fadeInDown 0.3s ease-out;
+        `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'fadeOutUp 0.3s ease-out forwards';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        // Add animation keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+        @keyframes fadeOutUp {
+            from { opacity: 1; transform: translateX(-50%) translateY(0); }
+            to { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+        }
+    `;
+        document.head.appendChild(style);
+
+        // Mobile menu (placeholder)
+        function toggleMobileMenu() {
+            alert('القائمة المتنقلة');
+        }
+
+        // Add intersection observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe experiment cards
+        document.querySelectorAll('.experiment-card').forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = `all 0.5s ease ${index * 0.1}s`;
+            observer.observe(card);
+        });
+
+
+
+        function GoToFloating() {
+            window.location.href = 'SinkingFloating.html';
+
+        }
+        function GoToHP() {
+            window.location.href = 'HP.html';
+
+        }
+        function GoToMetalReativity() {
+            window.location.href = 'MetalReactivity.html';
+
+        }
+        function GoToPreciptionReation() {
+            window.location.href = 'PrecipitationReaction.html';
+
+        }
+        function GoToElectricCircuits() {
+            window.location.href = 'ElectricCircutis.html';
+
+        }
+        function GoToCombustion() {
+            window.location.href = 'CombustionReaction.html';
+
+        }
+
+        function GoToApp() {
+            window.location.href = 'app.html';
+
+        }
+
+        function GoToLight() {
+            window.location.href = 'Light.html';
+
+        }
+         function GoToElectric() {
+            window.location.href = 'ElectricFiled.html';
+
+        }
+         function GoToNewton() {
+            window.location.href = 'Newton.html';
+
+        }
+         function GoToRelations() {
+            window.location.href = 'Relations.html';
+
+        }
+    </script>
+
+</body>
+
+</html>

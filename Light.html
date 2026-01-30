@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجربة انكسار الضوء - المنشور الزجاجي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-color: #ffffff;
+            --accent-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 30px;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon { font-size: 1.8em; }
+
+        .logo-text {
+            font-size: 1.3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-back-btn {
+            padding: 10px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .nav-back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, #a5b4fc, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+        }
+
+        /* Experiment Card */
+        .experiment-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .experiment-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .experiment-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .law-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        }
+
+        .rainbow-text {
+            background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: rainbow 3s linear infinite;
+        }
+
+        @keyframes rainbow {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .law-formula {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .experiment-body {
+            padding: 30px;
+        }
+
+        /* Simulation Area */
+        .simulation-area {
+            background: linear-gradient(180deg, #050508 0%, #0a0a12 100%);
+            border-radius: 20px;
+            height: 550px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: 3px solid var(--glass-border);
+        }
+
+        /* SVG Canvas for rays */
+        .rays-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        /* Interaction Hint */
+        .interaction-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px 40px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 100;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .interaction-hint.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .interaction-hint .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .interaction-hint p {
+            font-size: 1.1rem;
+            color: var(--warning-color);
+        }
+
+        /* Light Source */
+        .light-source {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 70px;
+            height: 110px;
+            background: linear-gradient(135deg, #2d2d3a, #1a1a24);
+            border-radius: 12px;
+            border: 3px solid #3d3d4a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+
+        .light-source .bulb {
+            font-size: 2.5rem;
+            transition: all 0.3s;
+        }
+
+        .light-source .label {
+            font-size: 0.7rem;
+            margin-top: 8px;
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+        }
+
+        .light-source.active {
+            box-shadow: 0 0 40px rgba(255, 255, 200, 0.4);
+            border-color: #ffdd66;
+        }
+
+        .light-source.active .bulb {
+            filter: brightness(1.5) drop-shadow(0 0 20px #fff);
+            animation: pulse-glow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { filter: brightness(1.3) drop-shadow(0 0 15px #fff); }
+            50% { filter: brightness(1.6) drop-shadow(0 0 25px #fff); }
+        }
+
+        /* Aperture/Slit */
+        .aperture {
+            position: absolute;
+            left: 100px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 15px;
+            height: 120px;
+            background: #1a1a24;
+            border: 2px solid #3d3d4a;
+            z-index: 18;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .aperture::before {
+            content: '';
+            width: 100%;
+            height: 12px;
+            background: transparent;
+            border-top: 2px solid #555;
+            border-bottom: 2px solid #555;
+        }
+
+        /* Prism Container */
+        .prism-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            cursor: grab;
+            transition: filter 0.3s;
+        }
+
+        .prism-container:hover {
+            filter: brightness(1.1);
+        }
+
+        .prism-container:active {
+            cursor: grabbing;
+        }
+
+        /* Glass Prism with realistic look */
+        .prism {
+            width: 160px;
+            height: 180px;
+            position: relative;
+            filter: drop-shadow(0 10px 30px rgba(100, 150, 255, 0.3));
+        }
+
+        .prism-shape {
+            width: 0;
+            height: 0;
+            border-left: 80px solid transparent;
+            border-right: 80px solid transparent;
+            border-bottom: 160px solid rgba(180, 200, 255, 0.25);
+            position: relative;
+        }
+
+        .prism-shape::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: -60px;
+            width: 0;
+            height: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+            border-bottom: 120px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .prism-shape::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: -70px;
+            width: 0;
+            height: 0;
+            border-left: 70px solid transparent;
+            border-right: 70px solid transparent;
+            border-bottom: 140px solid rgba(255, 255, 255, 0.03);
+        }
+
+        /* Prism highlight/reflection */
+        .prism-highlight {
+            position: absolute;
+            top: 40px;
+            left: 30px;
+            width: 30px;
+            height: 60px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-10deg);
+            border-radius: 5px;
+        }
+
+        .prism-label {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+            white-space: nowrap;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 12px;
+            border-radius: 10px;
+        }
+
+        .prism-angle-display {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            padding: 5px 15px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Screen to show spectrum */
+        .spectrum-screen {
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 25px;
+            height: 350px;
+            background: linear-gradient(90deg, #1a1a1a, #252525);
+            border-radius: 5px;
+            border: 2px solid #444;
+            z-index: 10;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .spectrum-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .spectrum-glow.active {
+            opacity: 1;
+            background: linear-gradient(180deg,
+                transparent 10%,
+                rgba(255,0,0,0.6) 20%,
+                rgba(255,127,0,0.6) 30%,
+                rgba(255,255,0,0.6) 40%,
+                rgba(0,255,0,0.6) 50%,
+                rgba(0,0,255,0.6) 60%,
+                rgba(75,0,130,0.6) 70%,
+                rgba(148,0,211,0.6) 80%,
+                transparent 90%
+            );
+            box-shadow: 
+                -10px 0 30px rgba(255,0,0,0.3),
+                -10px 0 30px rgba(0,255,0,0.3),
+                -10px 0 30px rgba(0,0,255,0.3);
+        }
+
+        /* Info Displays */
+        .info-display {
+            position: absolute;
+            top: 20px;
+            right: 70px;
+            background: rgba(0,0,0,0.85);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            min-width: 200px;
+            z-index: 50;
+        }
+
+        .info-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--warning-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .info-value {
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        .status-display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            max-width: 260px;
+            z-index: 50;
+        }
+
+        .status-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .status-text .highlight {
+            color: var(--warning-color);
+            font-weight: 700;
+        }
+
+        /* Color Legend */
+        .color-legend {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            padding: 12px 20px;
+            border-radius: 15px;
+            display: flex;
+            gap: 12px;
+            z-index: 50;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 90%;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .control-group {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .control-group h4 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instruction-text {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .instruction-text .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .instruction-text .step:last-child {
+            margin-bottom: 0;
+        }
+
+        .instruction-text .step-num {
+            background: var(--accent-color);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        /* Slider */
+        .slider-container {
+            margin-bottom: 18px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .slider-value {
+            background: var(--accent-color);
+            padding: 3px 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .custom-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            transition: transform 0.2s;
+        }
+
+        .custom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 130px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .action-btn.success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .action-btn.warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+            color: white;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid var(--glass-border);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Observation Box */
+        .observation-box {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1));
+            border: 2px solid var(--warning-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .observation-box h4 {
+            color: var(--warning-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .observation-content {
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        .key-point {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.2);
+            padding: 3px 12px;
+            border-radius: 8px;
+            margin: 3px 0;
+        }
+
+        /* Learning Outcomes */
+        .learning-outcomes {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            border: 2px solid var(--success-color);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .learning-outcomes h4 {
+            color: var(--success-color);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .outcome-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+
+        .outcome-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .outcome-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .outcome-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Sound Button */
+        .sound-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--glass-border);
+            font-size: 1.4em;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            white-space: nowrap;
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+            .simulation-area {
+                height: 450px;
+            }
+            .color-legend {
+                gap: 8px;
+                padding: 10px 15px;
+            }
+            .legend-item {
+                font-size: 0.7rem;
+            }
+            .legend-color {
+                width: 12px;
+                height: 12px;
+            }
+            .info-display, .status-display {
+                padding: 12px;
+                font-size: 0.85rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="notification" id="notification"></div>
+    <button class="sound-btn" id="soundBtn">🔊</button>
+
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">🔬</span>
+                <span class="logo-text">مختبر العلوم</span>
+            </a>
+            <div class="nav-back-btn" onclick="goBack()">
+                <span>⬅️</span>
+                العودة للرئيسية
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <header class="page-header">
+            <h1>🌈 تجربة انكسار الضوء والمنشور الزجاجي</h1>
+            <p>اكتشف كيف يتحلل الضوء الأبيض إلى ألوان الطيف السبعة!</p>
+        </header>
+
+        <div class="experiment-card">
+            <div class="experiment-header">
+                <h2>
+                    <span class="law-badge">البصريات</span>
+                    <span class="rainbow-text">تحليل الضوء الأبيض</span>
+                </h2>
+                <p>عندما يمر الضوء الأبيض عبر منشور زجاجي، ينكسر وينفصل إلى ألوان الطيف</p>
+                <div class="law-formula">n₁ · sin(θ₁) = n₂ · sin(θ₂)</div>
+            </div>
+
+            <div class="experiment-body">
+                <!-- Simulation Area -->
+                <div class="simulation-area" id="simulation">
+                    
+                    <!-- SVG for drawing rays -->
+                    <svg class="rays-canvas" id="raysCanvas"></svg>
+
+                    <!-- Hint -->
+                    <div class="interaction-hint" id="hint">
+                        <div class="icon">💡</div>
+                        <p>شغّل الضوء واسحب المنشور لرؤية الانكسار!</p>
+                    </div>
+
+                    <!-- Light Source -->
+                    <div class="light-source" id="lightSource">
+                        <span class="bulb">💡</span>
+                        <span class="label">مصدر الضوء</span>
+                    </div>
+
+                    <!-- Aperture -->
+                    <div class="aperture" id="aperture"></div>
+
+                    <!-- Prism -->
+                    <div class="prism-container" id="prismContainer">
+                        <div class="prism" id="prism">
+                            <div class="prism-shape"></div>
+                            <div class="prism-highlight"></div>
+                        </div>
+                        <div class="prism-angle-display" id="prismAngleDisplay">زاوية: 60°</div>
+                        <div class="prism-label">المنشور الزجاجي</div>
+                    </div>
+
+                    <!-- Spectrum Screen -->
+                    <div class="spectrum-screen" id="spectrumScreen">
+                        <div class="spectrum-glow" id="spectrumGlow"></div>
+                    </div>
+
+                    <!-- Status Display -->
+                    <div class="status-display">
+                        <div class="status-text" id="statusText">
+                            🔴 الضوء مطفأ<br>
+                            <span class="highlight">اضغط "تشغيل الضوء" للبدء</span>
+                        </div>
+                    </div>
+
+                    <!-- Info Display -->
+                    <div class="info-display">
+                        <div class="info-title">📊 معلومات الانكسار</div>
+                        <div class="info-row">
+                            <span class="info-label">معامل الانكسار:</span>
+                            <span class="info-value" id="refractiveIndex">1.52</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">زاوية المنشور:</span>
+                            <span class="info-value" id="prismAngleValue">60°</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">شدة الضوء:</span>
+                            <span class="info-value" id="lightIntensityValue">100%</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">الحالة:</span>
+                            <span class="info-value" id="lightStatus" style="color: var(--danger-color);">مطفأ</span>
+                        </div>
+                    </div>
+
+                    <!-- Color Legend -->
+                    <div class="color-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ff0000;"></div>
+                            <span>أحمر</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ff7f00;"></div>
+                            <span>برتقالي</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ffff00;"></div>
+                            <span>أصفر</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #00ff00;"></div>
+                            <span>أخضر</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #0066ff;"></div>
+                            <span>أزرق</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #4b0082;"></div>
+                            <span>نيلي</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #9400d3;"></div>
+                            <span>بنفسجي</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <h4>📋 التعليمات</h4>
+                        <div class="instruction-text">
+                            <div class="step">
+                                <span class="step-num">1</span>
+                                <span>اضغط على زر "تشغيل الضوء" لإصدار شعاع أبيض</span>
+                            </div>
+                            <div class="step">
+                                <span class="step-num">2</span>
+                                <span>لاحظ الشعاع يدخل المنشور وينكسر</span>
+                            </div>
+                            <div class="step">
+                                <span class="step-num">3</span>
+                                <span>شاهد الأشعة الملونة تخرج من المنشور</span>
+                            </div>
+                            <div class="step">
+                                <span class="step-num">4</span>
+                                <span>غيّر زاوية المنشور ولاحظ تغير الانكسار</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h4>⚙️ التحكم</h4>
+                        
+                        <div class="slider-container">
+                            <div class="slider-header">
+                                <span>📐 زاوية المنشور</span>
+                                <span class="slider-value" id="angleSliderValue">60°</span>
+                            </div>
+                            <input type="range" class="custom-slider" id="angleSlider" 
+                                   min="40" max="80" value="60" oninput="updatePrismAngle()">
+                        </div>
+
+                        <div class="slider-container">
+                            <div class="slider-header">
+                                <span>💡 شدة الضوء</span>
+                                <span class="slider-value" id="intensitySliderValue">100%</span>
+                            </div>
+                            <input type="range" class="custom-slider" id="intensitySlider" 
+                                   min="30" max="100" value="100" oninput="updateLightIntensity()">
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="action-btn warning" id="lightToggleBtn" onclick="toggleLight()">
+                                💡 تشغيل الضوء
+                            </button>
+                            <button class="action-btn secondary" onclick="resetExperiment()">
+                                🔄 إعادة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observation -->
+                <div class="observation-box">
+                    <h4>🔍 ماذا تلاحظ؟</h4>
+                    <div class="observation-content" id="observationContent">
+                        <span class="key-point">قبل التشغيل</span><br>
+                        • المنشور الزجاجي جاهز لاستقبال الضوء<br>
+                        • شغّل الضوء لرؤية ظاهرة تحليل الضوء الأبيض
+                    </div>
+                </div>
+
+                <!-- Learning Outcomes -->
+                <div class="learning-outcomes">
+                    <h4>🎓 النتيجة التعليمية</h4>
+                    <div class="outcome-item">
+                        <span class="outcome-icon">1️⃣</span>
+                        <span class="outcome-text"><strong>الضوء الأبيض مركب:</strong> يتكون من 7 ألوان (أحمر، برتقالي، أصفر، أخضر، أزرق، نيلي، بنفسجي)</span>
+                    </div>
+                    <div class="outcome-item">
+                        <span class="outcome-icon">2️⃣</span>
+                        <span class="outcome-text"><strong>الانكسار يختلف حسب طول الموجة:</strong> الأحمر أقل انكسار (موجة طويلة) - البنفسجي أكثر انكسار (موجة قصيرة)</span>
+                    </div>
+                    <div class="outcome-item">
+                        <span class="outcome-icon">3️⃣</span>
+                        <span class="outcome-text"><strong>زاوية المنشور تؤثر:</strong> زيادة الزاوية تزيد من تفرق الألوان وانفصالها</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // Sound System
+        // ========================================
+        class SoundSystem {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+
+            play(type) {
+                if (this.muted) return;
+                this.init();
+                const c = this.ctx, t = c.currentTime;
+
+                const sounds = {
+                    click: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = 600; o.type = 'sine';
+                        g.gain.setValueAtTime(0.08, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+                        o.start(t); o.stop(t + 0.1);
+                    },
+                    lightOn: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.setValueAtTime(200, t);
+                        o.frequency.exponentialRampToValueAtTime(600, t + 0.15);
+                        o.type = 'sine';
+                        g.gain.setValueAtTime(0.12, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+                        o.start(t); o.stop(t + 0.2);
+                    },
+                    lightOff: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.setValueAtTime(500, t);
+                        o.frequency.exponentialRampToValueAtTime(150, t + 0.15);
+                        o.type = 'sine';
+                        g.gain.setValueAtTime(0.08, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+                        o.start(t); o.stop(t + 0.15);
+                    },
+                    spectrum: () => {
+                        const freqs = [261, 293, 329, 349, 392, 440, 493];
+                        freqs.forEach((freq, i) => {
+                            setTimeout(() => {
+                                const o = c.createOscillator(), g = c.createGain();
+                                o.connect(g); g.connect(c.destination);
+                                o.frequency.value = freq; o.type = 'sine';
+                                g.gain.setValueAtTime(0.06, c.currentTime);
+                                g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.12);
+                                o.start(c.currentTime); o.stop(c.currentTime + 0.12);
+                            }, i * 60);
+                        });
+                    },
+                    slide: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = 200 + Math.random() * 100;
+                        o.type = 'sine';
+                        g.gain.setValueAtTime(0.02, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+                        o.start(t); o.stop(t + 0.05);
+                    }
+                };
+
+                if (sounds[type]) sounds[type]();
+            }
+
+            toggle() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+        }
+
+        const sound = new SoundSystem();
+
+        // ========================================
+        // State
+        // ========================================
+        const state = {
+            lightOn: false,
+            prismAngle: 60,
+            lightIntensity: 100,
+            prismX: 0,
+            prismY: 0,
+            isDragging: false
+        };
+
+        // Spectrum colors with their refraction properties
+        const spectrumColors = [
+            { name: 'red', color: '#ff0000', wavelength: 700, refractiveIndex: 1.513 },
+            { name: 'orange', color: '#ff7f00', wavelength: 620, refractiveIndex: 1.517 },
+            { name: 'yellow', color: '#ffff00', wavelength: 580, refractiveIndex: 1.519 },
+            { name: 'green', color: '#00ff00', wavelength: 530, refractiveIndex: 1.523 },
+            { name: 'blue', color: '#0066ff', wavelength: 470, refractiveIndex: 1.528 },
+            { name: 'indigo', color: '#4b0082', wavelength: 440, refractiveIndex: 1.532 },
+            { name: 'violet', color: '#9400d3', wavelength: 400, refractiveIndex: 1.538 }
+        ];
+
+        // ========================================
+        // Utility Functions
+        // ========================================
+        function notify(msg, duration = 2500) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), duration);
+        }
+
+        function getSimulationRect() {
+            return document.getElementById('simulation').getBoundingClientRect();
+        }
+
+        function getPrismPosition() {
+            const prism = document.getElementById('prismContainer');
+            const simRect = getSimulationRect();
+            const prismRect = prism.getBoundingClientRect();
+            
+            return {
+                x: prismRect.left - simRect.left + prismRect.width / 2,
+                y: prismRect.top - simRect.top + prismRect.height / 2,
+                left: prismRect.left - simRect.left,
+                top: prismRect.top - simRect.top,
+                width: prismRect.width,
+                height: prismRect.height
+            };
+        }
+
+        // ========================================
+        // Ray Drawing with SVG
+        // ========================================
+        function clearRays() {
+            const svg = document.getElementById('raysCanvas');
+            svg.innerHTML = '';
+        }
+
+        function drawRays() {
+            if (!state.lightOn) return;
+            
+            clearRays();
+            const svg = document.getElementById('raysCanvas');
+            const simRect = getSimulationRect();
+            const prismPos = getPrismPosition();
+            
+            const intensity = state.lightIntensity / 100;
+            const angle = state.prismAngle;
+            
+            // Light source position
+            const sourceX = 115;
+            const sourceY = simRect.height / 2;
+            
+            // Entry point on prism (left face)
+            const entryX = prismPos.left + 30;
+            const entryY = prismPos.y;
+            
+            // Create white light beam (incident ray)
+            const whiteLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            whiteLine.setAttribute('x1', sourceX);
+            whiteLine.setAttribute('y1', sourceY);
+            whiteLine.setAttribute('x2', entryX);
+            whiteLine.setAttribute('y2', entryY);
+            whiteLine.setAttribute('stroke', `rgba(255, 255, 255, ${intensity})`);
+            whiteLine.setAttribute('stroke-width', '6');
+            whiteLine.setAttribute('stroke-linecap', 'round');
+            
+            // Add glow filter
+            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            
+            // White glow
+            const whiteGlow = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+            whiteGlow.setAttribute('id', 'whiteGlow');
+            whiteGlow.innerHTML = `
+                <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                <feMerge>
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            `;
+            defs.appendChild(whiteGlow);
+            
+            // Color glows
+            spectrumColors.forEach((c, i) => {
+                const colorGlow = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+                colorGlow.setAttribute('id', `glow${i}`);
+                colorGlow.innerHTML = `
+                    <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                    <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                `;
+                defs.appendChild(colorGlow);
+            });
+            
+            svg.appendChild(defs);
+            
+            whiteLine.setAttribute('filter', 'url(#whiteGlow)');
+            svg.appendChild(whiteLine);
+            
+            // Refracted rays inside prism (simplified visualization)
+            const prismCenterX = prismPos.x;
+            const prismCenterY = prismPos.y;
+            
+            // Exit point calculation (right face of prism)
+            const exitBaseX = prismPos.left + prismPos.width - 30;
+            
+            // Screen position
+            const screenX = simRect.width - 50;
+            
+            // Draw internal ray (white, fading)
+            const internalRay = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            internalRay.setAttribute('x1', entryX);
+            internalRay.setAttribute('y1', entryY);
+            internalRay.setAttribute('x2', prismCenterX);
+            internalRay.setAttribute('y2', prismCenterY);
+            internalRay.setAttribute('stroke', `rgba(255, 255, 255, ${intensity * 0.4})`);
+            internalRay.setAttribute('stroke-width', '5');
+            internalRay.setAttribute('stroke-linecap', 'round');
+            svg.appendChild(internalRay);
+            
+            // Calculate spread factor based on prism angle
+            const spreadFactor = (angle - 40) / 40 * 1.5 + 0.8;
+            
+            // Draw spectrum rays exiting prism
+            spectrumColors.forEach((colorInfo, index) => {
+                // Calculate refraction angle for each color
+                const baseAngle = (index - 3) * spreadFactor * 3.5;
+                const refractionOffset = (colorInfo.refractiveIndex - 1.513) * 800;
+                
+                // Exit point from prism (varies by color)
+                const exitX = exitBaseX;
+                const exitY = prismCenterY + (index - 3) * 4;
+                
+                // Target point on screen
+                const targetY = simRect.height / 2 + (index - 3) * 35 * spreadFactor + refractionOffset * 0.1;
+                
+                // Draw ray from center to exit
+                const exitRay = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                exitRay.setAttribute('x1', prismCenterX);
+                exitRay.setAttribute('y1', prismCenterY);
+                exitRay.setAttribute('x2', exitX);
+                exitRay.setAttribute('y2', exitY);
+                exitRay.setAttribute('stroke', colorInfo.color);
+                exitRay.setAttribute('stroke-width', '3');
+                exitRay.setAttribute('stroke-opacity', intensity * 0.6);
+                exitRay.setAttribute('stroke-linecap', 'round');
+                svg.appendChild(exitRay);
+                
+                // Draw ray from exit to screen
+                const screenRay = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                screenRay.setAttribute('x1', exitX);
+                screenRay.setAttribute('y1', exitY);
+                screenRay.setAttribute('x2', screenX);
+                screenRay.setAttribute('y2', targetY);
+                screenRay.setAttribute('stroke', colorInfo.color);
+                screenRay.setAttribute('stroke-width', '4');
+                screenRay.setAttribute('stroke-opacity', intensity);
+                screenRay.setAttribute('stroke-linecap', 'round');
+                screenRay.setAttribute('filter', `url(#glow${index})`);
+                svg.appendChild(screenRay);
+                
+                // Add color dot at screen
+                const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                dot.setAttribute('cx', screenX);
+                dot.setAttribute('cy', targetY);
+                dot.setAttribute('r', '8');
+                dot.setAttribute('fill', colorInfo.color);
+                dot.setAttribute('opacity', intensity);
+                dot.setAttribute('filter', `url(#glow${index})`);
+                svg.appendChild(dot);
+            });
+            
+            // Animate rays appearing
+            const allLines = svg.querySelectorAll('line');
+            allLines.forEach((line, i) => {
+                line.style.opacity = '0';
+                line.style.transition = 'opacity 0.3s';
+                setTimeout(() => {
+                    line.style.opacity = line.getAttribute('stroke-opacity') || '1';
+                }, i * 50);
+            });
+        }
+
+        // ========================================
+        // Light Control
+        // ========================================
+        function toggleLight() {
+            state.lightOn = !state.lightOn;
+            
+            const lightSource = document.getElementById('lightSource');
+            const btn = document.getElementById('lightToggleBtn');
+            const hint = document.getElementById('hint');
+            const spectrumGlow = document.getElementById('spectrumGlow');
+
+            if (state.lightOn) {
+                sound.play('lightOn');
+                lightSource.classList.add('active');
+                btn.innerHTML = '🔦 إيقاف الضوء';
+                btn.classList.remove('warning');
+                btn.classList.add('secondary');
+                hint.classList.add('hidden');
+                spectrumGlow.classList.add('active');
+                
+                document.getElementById('lightStatus').textContent = 'يعمل';
+                document.getElementById('lightStatus').style.color = 'var(--success-color)';
+                
+                document.getElementById('statusText').innerHTML = `
+                    🟢 الضوء يعمل!<br>
+                    <span class="highlight">لاحظ انكسار الأشعة وتحللها</span>
+                `;
+                
+                document.getElementById('observationContent').innerHTML = `
+                    <span class="key-point">💡 الضوء الأبيض يدخل المنشور</span><br>
+                    • الشعاع الأبيض ينكسر عند دخول الزجاج<br>
+                    • كل لون ينكسر بزاوية مختلفة حسب طول موجته<br>
+                    • <span class="key-point">الأحمر: أقل انكسار ← البنفسجي: أكثر انكسار</span><br>
+                    • الألوان تنفصل وتظهر على الشاشة
+                `;
+                
+                setTimeout(() => {
+                    drawRays();
+                    sound.play('spectrum');
+                }, 200);
+                
+                notify('🌈 رائع! لاحظ كيف ينكسر الضوء ويتحلل!');
+                
+            } else {
+                sound.play('lightOff');
+                lightSource.classList.remove('active');
+                btn.innerHTML = '💡 تشغيل الضوء';
+                btn.classList.add('warning');
+                btn.classList.remove('secondary');
+                spectrumGlow.classList.remove('active');
+                
+                document.getElementById('lightStatus').textContent = 'مطفأ';
+                document.getElementById('lightStatus').style.color = 'var(--danger-color)';
+                
+                document.getElementById('statusText').innerHTML = `
+                    🔴 الضوء مطفأ<br>
+                    <span class="highlight">اضغط "تشغيل الضوء" للبدء</span>
+                `;
+                
+                document.getElementById('observationContent').innerHTML = `
+                    <span class="key-point">الضوء مطفأ</span><br>
+                    • المنشور جاهز لاستقبال الضوء<br>
+                    • شغّل الضوء لرؤية ظاهرة التحليل الطيفي
+                `;
+                
+                clearRays();
+            }
+        }
+
+        // ========================================
+        // Controls
+        // ========================================
+        function updatePrismAngle() {
+            const angle = parseInt(document.getElementById('angleSlider').value);
+            state.prismAngle = angle;
+            
+            document.getElementById('angleSliderValue').textContent = angle + '°';
+            document.getElementById('prismAngleValue').textContent = angle + '°';
+            document.getElementById('prismAngleDisplay').textContent = 'زاوية: ' + angle + '°';
+            
+            // Update refraction index based on angle
+            const refIndex = (1.48 + (angle - 40) / 40 * 0.08).toFixed(2);
+            document.getElementById('refractiveIndex').textContent = refIndex;
+            
+            // Redraw rays if light is on
+            if (state.lightOn) {
+                drawRays();
+            }
+            
+            sound.play('slide');
+        }
+
+        function updateLightIntensity() {
+            const intensity = parseInt(document.getElementById('intensitySlider').value);
+            state.lightIntensity = intensity;
+            
+            document.getElementById('intensitySliderValue').textContent = intensity + '%';
+            document.getElementById('lightIntensityValue').textContent = intensity + '%';
+            
+            // Update spectrum glow opacity
+            const spectrumGlow = document.getElementById('spectrumGlow');
+            spectrumGlow.style.opacity = state.lightOn ? intensity / 100 : 0;
+            
+            // Redraw rays if light is on
+            if (state.lightOn) {
+                drawRays();
+            }
+            
+            sound.play('slide');
+        }
+
+        // ========================================
+        // Prism Dragging
+        // ========================================
+        function setupPrismDragging() {
+            const prism = document.getElementById('prismContainer');
+            const sim = document.getElementById('simulation');
+            
+            let offsetX = 0, offsetY = 0;
+
+            function startDrag(e) {
+                e.preventDefault();
+                state.isDragging = true;
+                
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const rect = prism.getBoundingClientRect();
+                
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+                
+                prism.style.cursor = 'grabbing';
+                prism.style.zIndex = '100';
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('touchmove', drag, { passive: false });
+                document.addEventListener('mouseup', endDrag);
+                document.addEventListener('touchend', endDrag);
+            }
+
+            function drag(e) {
+                if (!state.isDragging) return;
+                e.preventDefault();
+                
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const simRect = sim.getBoundingClientRect();
+                
+                let newX = clientX - simRect.left - offsetX;
+                let newY = clientY - simRect.top - offsetY;
+                
+                // Boundaries
+                const prismWidth = prism.offsetWidth;
+                const prismHeight = prism.offsetHeight;
+                
+                newX = Math.max(150, Math.min(simRect.width - prismWidth - 100, newX));
+                newY = Math.max(80, Math.min(simRect.height - prismHeight - 80, newY));
+                
+                prism.style.left = newX + 'px';
+                prism.style.top = newY + 'px';
+                prism.style.transform = 'none';
+                
+                // Redraw rays
+                if (state.lightOn) {
+                    drawRays();
+                }
+                
+                sound.play('slide');
+            }
+
+            function endDrag() {
+                state.isDragging = false;
+                prism.style.cursor = 'grab';
+                prism.style.zIndex = '20';
+                
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('mouseup', endDrag);
+                document.removeEventListener('touchend', endDrag);
+            }
+
+            prism.addEventListener('mousedown', startDrag);
+            prism.addEventListener('touchstart', startDrag, { passive: false });
+        }
+
+        // ========================================
+        // Reset
+        // ========================================
+        function resetExperiment() {
+            sound.play('click');
+            
+            // Reset state
+            state.lightOn = false;
+            state.prismAngle = 60;
+            state.lightIntensity = 100;
+            
+            // Reset UI
+            document.getElementById('lightSource').classList.remove('active');
+            document.getElementById('lightToggleBtn').innerHTML = '💡 تشغيل الضوء';
+            document.getElementById('lightToggleBtn').classList.add('warning');
+            document.getElementById('lightToggleBtn').classList.remove('secondary');
+            document.getElementById('spectrumGlow').classList.remove('active');
+            
+            document.getElementById('angleSlider').value = 60;
+            document.getElementById('angleSliderValue').textContent = '60°';
+            document.getElementById('prismAngleValue').textContent = '60°';
+            document.getElementById('prismAngleDisplay').textContent = 'زاوية: 60°';
+            
+            document.getElementById('intensitySlider').value = 100;
+            document.getElementById('intensitySliderValue').textContent = '100%';
+            document.getElementById('lightIntensityValue').textContent = '100%';
+            
+            document.getElementById('refractiveIndex').textContent = '1.52';
+            document.getElementById('lightStatus').textContent = 'مطفأ';
+            document.getElementById('lightStatus').style.color = 'var(--danger-color)';
+            
+            // Reset prism position
+            const prism = document.getElementById('prismContainer');
+            prism.style.left = '50%';
+            prism.style.top = '50%';
+            prism.style.transform = 'translate(-50%, -50%)';
+            
+            document.getElementById('hint').classList.remove('hidden');
+            
+            document.getElementById('statusText').innerHTML = `
+                🔴 الضوء مطفأ<br>
+                <span class="highlight">اضغط "تشغيل الضوء" للبدء</span>
+            `;
+            
+                      document.getElementById('observationContent').innerHTML = `
+                <span class="key-point">قبل التشغيل</span><br>
+                • المنشور الزجاجي جاهز لاستقبال الضوء<br>
+                • شغّل الضوء لرؤية ظاهرة تحليل الضوء الأبيض
+            `;
+            
+            clearRays();
+            
+            notify('🔄 تم إعادة التجربة!');
+        }
+
+        function goBack() {
+            sound.play('click');
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                notify('👋 شكراً لاستخدام المختبر!');
+            }
+        }
+
+        // ========================================
+        // Window Resize Handler
+        // ========================================
+        function handleResize() {
+            if (state.lightOn) {
+                // Debounce redraw
+                clearTimeout(window.resizeTimeout);
+                window.resizeTimeout = setTimeout(() => {
+                    drawRays();
+                }, 100);
+            }
+        }
+
+        // ========================================
+        // Initialize
+        // ========================================
+        function init() {
+            setupPrismDragging();
+            
+            // Event listeners
+            document.getElementById('soundBtn').addEventListener('click', () => {
+                const muted = sound.toggle();
+                document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+                notify(muted ? '🔇 الصوت مغلق' : '🔊 الصوت مفعّل');
+            });
+            
+            window.addEventListener('resize', handleResize);
+            
+            // Welcome message
+            setTimeout(() => {
+                notify('👋 مرحباً! شغّل الضوء وشاهد سحر الانكسار!', 4000);
+            }, 500);
+        }
+
+        // Start when DOM is ready
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

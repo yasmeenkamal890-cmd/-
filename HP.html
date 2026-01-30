@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجربة الحموضة والقلوية - pH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --acid: #ef4444;
+            --base: #3b82f6;
+            --neutral: #a855f7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 15px;
+            padding-top: 100px;
+            /* Space for fixed nav */
+        }
+
+        /* Navigation Styles */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 1.8em;
+        }
+
+        .logo-text {
+            font-size: 1.2em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-back-btn {
+            padding: 8px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            background: linear-gradient(135deg, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+
+        /* Progress */
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .progress-bar-container span {
+            color: white;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .progress-value {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), #ec4899);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        /* Main Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary), #cbd5e1);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        /* Liquids Selection */
+        .liquids-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .liquid-item {
+            background: rgba(255, 255, 255, 0.08);
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .liquid-item:hover {
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        .liquid-item.selected {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .liquid-item.used {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .liquid-item.used::after {
+            content: '✓ تم';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--success);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+
+        .liquid-icon {
+            font-size: 2.5em;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+
+        .liquid-info {
+            flex: 1;
+        }
+
+        .liquid-name {
+            color: white;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .liquid-type {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9em;
+        }
+
+        .liquid-type.acid {
+            color: var(--acid);
+        }
+
+        .liquid-type.base {
+            color: var(--base);
+        }
+
+        .liquid-type.neutral {
+            color: var(--neutral);
+        }
+
+        /* Prediction */
+        .prediction-box {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pred-question {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .pred-question span {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .pred-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pred-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 10px;
+            font-size: 0.95em;
+            font-weight: 700;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .pred-btn .color-dot {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .pred-btn.red-btn {
+            background: linear-gradient(135deg, #fecaca, #fca5a5);
+            color: #991b1b;
+        }
+
+        .pred-btn.red-btn .color-dot {
+            background: var(--acid);
+        }
+
+        .pred-btn.blue-btn {
+            background: linear-gradient(135deg, #bfdbfe, #93c5fd);
+            color: #1e40af;
+        }
+
+        .pred-btn.blue-btn .color-dot {
+            background: var(--base);
+        }
+
+        .pred-btn.purple-btn {
+            background: linear-gradient(135deg, #e9d5ff, #d8b4fe);
+            color: #6b21a8;
+        }
+
+        .pred-btn.purple-btn .color-dot {
+            background: var(--neutral);
+        }
+
+        .pred-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .pred-btn.selected {
+            border-color: #1f2937;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .pred-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Start Button */
+        .start-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 1.2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .start-btn:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(148, 163, 184, 0.1);
+            border: 1px solid rgba(203, 213, 225, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .info-box h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .info-box ul {
+            list-style: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+        }
+
+        .info-box li {
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .info-box .dot.red {
+            background: var(--acid);
+        }
+
+        .info-box .dot.blue {
+            background: var(--base);
+        }
+
+        .info-box .dot.purple {
+            background: var(--neutral);
+        }
+
+        /* Experiment Area */
+        .experiment-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .drop-zone {
+            padding: 20px;
+            border-radius: 20px;
+            border: 3px dashed transparent;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .drop-zone.drag-over {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .drop-hint {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over .drop-hint {
+            color: var(--primary);
+        }
+
+        /* Beaker */
+        .beaker-container {
+            position: relative;
+            width: 200px;
+            height: 280px;
+        }
+
+        .beaker {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            overflow: hidden;
+        }
+
+        .beaker::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            right: -15px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .liquid-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70%;
+            transition: background 1s ease;
+            overflow: hidden;
+        }
+
+        .liquid-fill.vinegar {
+            background: linear-gradient(180deg,
+                    rgba(254, 243, 199, 0.8) 0%,
+                    rgba(253, 230, 138, 0.9) 100%);
+        }
+
+        .liquid-fill.soda {
+            background: linear-gradient(180deg,
+                    rgba(254, 254, 254, 0.7) 0%,
+                    rgba(240, 240, 240, 0.8) 100%);
+        }
+
+        .liquid-fill.water {
+            background: linear-gradient(180deg,
+                    rgba(147, 197, 253, 0.5) 0%,
+                    rgba(96, 165, 250, 0.6) 100%);
+        }
+
+        /* Liquid Bubbles */
+        .liquid-bubbles {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+        }
+
+        .liquid-bubble {
+            position: absolute;
+            bottom: -10px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: bubbleUp 3s ease-in infinite;
+        }
+
+        .liquid-bubble:nth-child(1) {
+            width: 8px;
+            height: 8px;
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .liquid-bubble:nth-child(2) {
+            width: 6px;
+            height: 6px;
+            left: 50%;
+            animation-delay: 1s;
+        }
+
+        .liquid-bubble:nth-child(3) {
+            width: 10px;
+            height: 10px;
+            left: 75%;
+            animation-delay: 2s;
+        }
+
+        @keyframes bubbleUp {
+            0% {
+                transform: translateY(0);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(-150px);
+                opacity: 0;
+            }
+        }
+
+        /* Litmus Paper */
+        .litmus-paper-source {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: grab;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .litmus-paper-source:hover {
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        .litmus-paper-source.dragging {
+            opacity: 0.3;
+        }
+
+        .litmus-paper {
+            width: 30px;
+            height: 100px;
+            background: linear-gradient(180deg, #fef3c7, #fde68a);
+            border-radius: 5px 5px 3px 3px;
+            position: relative;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .litmus-paper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background: #f5f5f5;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .litmus-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8em;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        /* Animated Litmus in Beaker */
+        .litmus-in-beaker {
+            position: absolute;
+            width: 25px;
+            height: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            top: -60px;
+            opacity: 0;
+            z-index: 20;
+            border-radius: 4px 4px 2px 2px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            transition: background 1.5s ease;
+        }
+
+        .litmus-in-beaker::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: #f5f5f5;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .litmus-in-beaker.visible {
+            opacity: 1;
+        }
+
+        .litmus-in-beaker.dropping {
+            animation: dropLitmus 0.8s ease-in forwards;
+        }
+
+        @keyframes dropLitmus {
+            0% {
+                top: -80px;
+                transform: translateX(-50%) rotate(0deg);
+            }
+
+            100% {
+                top: 30px;
+                transform: translateX(-50%) rotate(-5deg);
+            }
+        }
+
+        .litmus-in-beaker.dipping {
+            animation: dipLitmus 1s ease-in-out forwards;
+        }
+
+        @keyframes dipLitmus {
+            0% {
+                top: 30px;
+            }
+
+            50% {
+                top: 80px;
+            }
+
+            100% {
+                top: 50px;
+            }
+        }
+
+        .litmus-in-beaker.original {
+            background: linear-gradient(180deg, #fef3c7 20px, #fde68a 20px);
+        }
+
+        .litmus-in-beaker.red {
+            background: linear-gradient(180deg, #fef3c7 20px, #ef4444 20px);
+        }
+
+        .litmus-in-beaker.blue {
+            background: linear-gradient(180deg, #fef3c7 20px, #3b82f6 20px);
+        }
+
+        .litmus-in-beaker.purple {
+            background: linear-gradient(180deg, #fef3c7 20px, #a855f7 20px);
+        }
+
+        /* Beaker Label */
+        .beaker-label {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-weight: 700;
+            font-size: 1.1em;
+            white-space: nowrap;
+        }
+
+        /* Reaction Effect */
+        .reaction-effect {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .reaction-effect.active {
+            animation: reactionPulse 1s ease-out;
+        }
+
+        .reaction-effect.acid {
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.6), transparent);
+        }
+
+        .reaction-effect.base {
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.6), transparent);
+        }
+
+        .reaction-effect.neutral {
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.4), transparent);
+        }
+
+        @keyframes reactionPulse {
+            0% {
+                transform: translateX(-50%) scale(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateX(-50%) scale(3);
+                opacity: 0;
+            }
+        }
+
+        /* Result Box */
+        .result-box {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-box.visible {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box.correct {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            border: 2px solid var(--success);
+        }
+
+        .result-box.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.3));
+            border: 2px solid var(--danger);
+            animation: fadeIn 0.5s, shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-10px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(10px);
+            }
+        }
+
+        .result-icon {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            color: white;
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+
+        .result-desc {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+            font-size: 1.05em;
+        }
+
+        .result-color-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-top: 10px;
+        }
+
+        .result-color-box .color-sample {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .result-color-box span {
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Explanation */
+        .explanation {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(251, 191, 36, 0.15);
+            border: 2px solid var(--warning);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .explanation.visible {
+            display: block;
+            animation: fadeIn 0.5s 0.2s both;
+        }
+
+        .explanation h4 {
+            color: var(--warning);
+            margin-bottom: 10px;
+        }
+
+        .explanation p {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.7;
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            display: none;
+            transition: all 0.3s;
+        }
+
+        .reset-btn.visible {
+            display: inline-block;
+            animation: fadeIn 0.5s 0.3s both;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(148, 163, 184, 0.4);
+        }
+
+        /* Restart All Button */
+        .restart-all-btn {
+            width: 100%;
+            padding: 18px;
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            display: none;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .restart-all-btn.visible {
+            display: block;
+            animation: fadeIn 0.5s, pulse 2s infinite;
+        }
+
+        .restart-all-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(245, 158, 11, 0.5);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 10px 40px rgba(245, 158, 11, 0.6);
+            }
+        }
+
+        /* Summary */
+        .summary-box {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .summary-box.visible {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .summary-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+        }
+
+        .summary-table td {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 0.85em;
+            color: white;
+        }
+
+        .badge.acid {
+            background: var(--acid);
+        }
+
+        .badge.base {
+            background: var(--base);
+        }
+
+        .badge.neutral {
+            background: var(--neutral);
+        }
+
+        .badge .mini-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        /* Completion Message */
+        .completion-message {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            border: 2px solid var(--success);
+            border-radius: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .completion-message.visible {
+            display: block;
+            animation: fadeIn 0.5s, celebrate 1s ease-out;
+        }
+
+        @keyframes celebrate {
+            0% {
+                transform: scale(0.8);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .completion-message .trophy {
+            font-size: 4em;
+            margin-bottom: 10px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .completion-message h3 {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .completion-message p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1em;
+        }
+
+        /* Drag Clone */
+        .drag-clone {
+            position: fixed;
+            width: 35px;
+            height: 110px;
+            z-index: 9999;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            border-radius: 5px 5px 3px 3px;
+            background: linear-gradient(180deg, #f5f5f5 25px, #fde68a 25px);
+            box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Sound Button */
+        .sound-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* pH Scale */
+        .ph-scale {
+            display: flex;
+            margin-top: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .ph-section {
+            flex: 1;
+            padding: 8px 5px;
+            text-align: center;
+            color: white;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .ph-section.acid-section {
+            background: linear-gradient(90deg, #ef4444, #f97316);
+        }
+
+        .ph-section.neutral-section {
+            background: linear-gradient(90deg, #a855f7, #8b5cf6);
+        }
+
+        .ph-section.base-section {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🔬</span>
+                <span class="logo-text">مختبر العلوم</span>
+            </a>
+            <a href="index.html" class="nav-back-btn">
+                <span>➡️</span> العودة للرئيسية
+            </a>
+        </div>
+    </nav>
+
+    <div class="notification" id="notification"></div>
+
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+
+    <div class="container">
+        <header class="header">
+            <h1>🧪 تجربة الحموضة والقلوية</h1>
+            <p class="subtitle">اكتشف طبيعة السوائل باستخدام ورقة عباد الشمس!</p>
+        </header>
+
+        <div class="progress-bar-container">
+            <span>📊 التقدم:</span>
+            <div class="progress-track">
+                <div class="progress-value" id="progressBar"></div>
+            </div>
+            <span id="progressText">0/3</span>
+        </div>
+
+        <div class="main-grid">
+            <!-- Left Panel -->
+            <div>
+                <div class="card">
+                    <div class="card-title">🧫 اختر السائل</div>
+
+                    <div class="liquids-container" id="liquidsContainer">
+                        <div class="liquid-item" data-liquid="vinegar" onclick="selectLiquid('vinegar')"
+                            id="liquid-vinegar">
+                            <div class="liquid-icon">🍶</div>
+                            <div class="liquid-info">
+                                <div class="liquid-name">خل</div>
+                                <div class="liquid-type acid">سائل حامضي</div>
+                            </div>
+                        </div>
+
+                        <div class="liquid-item" data-liquid="soda" onclick="selectLiquid('soda')" id="liquid-soda">
+                            <div class="liquid-icon">🧴</div>
+                            <div class="liquid-info">
+                                <div class="liquid-name">صودا (بيكربونات)</div>
+                                <div class="liquid-type base">سائل قلوي</div>
+                            </div>
+                        </div>
+
+                        <div class="liquid-item" data-liquid="water" onclick="selectLiquid('water')" id="liquid-water">
+                            <div class="liquid-icon">💧</div>
+                            <div class="liquid-info">
+                                <div class="liquid-name">ماء</div>
+                                <div class="liquid-type neutral">سائل متعادل</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="prediction-box">
+                        <p class="pred-question">
+                            ماذا سيحدث لورقة عباد الشمس في <span id="selectedName">___</span>؟
+                        </p>
+                        <div class="pred-buttons">
+                            <button class="pred-btn red-btn" id="btnRed" onclick="setPrediction('red')" disabled>
+                                <div class="color-dot"></div>
+                                تتحول للأحمر
+                            </button>
+                            <button class="pred-btn blue-btn" id="btnBlue" onclick="setPrediction('blue')" disabled>
+                                <div class="color-dot"></div>
+                                تتحول للأزرق
+                            </button>
+                            <button class="pred-btn purple-btn" id="btnPurple" onclick="setPrediction('purple')"
+                                disabled>
+                                <div class="color-dot"></div>
+                                لا تتغير
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="start-btn" id="startBtn" onclick="startExperiment()" disabled>
+                        🚀 ابدأ التجربة
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📚 معلومة</div>
+                    <div class="info-box">
+                        <h4>🔬 ورقة عباد الشمس:</h4>
+                        <ul>
+                            <li><span class="dot red"></span> تتحول للأحمر في المحاليل الحامضية</li>
+                            <li><span class="dot blue"></span> تتحول للأزرق في المحاليل القلوية</li>
+                            <li><span class="dot purple"></span> تبقى بنفسجية في المحاليل المتعادلة</li>
+                        </ul>
+                    </div>
+                    <div class="ph-scale">
+                        <div class="ph-section acid-section">حامضي<br>0-6</div>
+                        <div class="ph-section neutral-section">متعادل<br>7</div>
+                        <div class="ph-section base-section">قلوي<br>8-14</div>
+                    </div>
+                </div>
+
+                <!-- Summary Box -->
+                <div class="card summary-box" id="summaryBox">
+                    <div class="card-title">📊 ملخص النتائج</div>
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>السائل</th>
+                                <th>النوع</th>
+                                <th>لون الورقة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>🍶 خل</td>
+                                <td><span class="badge acid">حامضي</span></td>
+                                <td><span class="badge acid"><span class="mini-dot"></span> أحمر</span></td>
+                            </tr>
+                            <tr>
+                                <td>🧴 صودا</td>
+                                <td><span class="badge base">قلوي</span></td>
+                                <td><span class="badge base"><span class="mini-dot"></span> أزرق</span></td>
+                            </tr>
+                            <tr>
+                                <td>💧 ماء</td>
+                                <td><span class="badge neutral">متعادل</span></td>
+                                <td><span class="badge neutral"><span class="mini-dot"></span> بنفسجي</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Completion Message -->
+                    <div class="completion-message" id="completionMessage">
+                        <div class="trophy">🏆</div>
+                        <h3>أحسنت! أكملت جميع التجارب</h3>
+                        <p>لقد تعلمت كيف تميز بين السوائل الحامضية والقلوية والمتعادلة</p>
+                    </div>
+
+                    <!-- Restart All Button -->
+                    <button class="restart-all-btn" id="restartAllBtn" onclick="restartAllExperiments()">
+                        🔄 إعادة جميع التجارب
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Panel - Experiment -->
+            <div class="card">
+                <div class="card-title">⚗️ منطقة التجربة</div>
+
+                <div class="experiment-area">
+                    <div class="drop-zone" id="dropZone">
+                        <p class="drop-hint" id="dropHint">👆 اسحب ورقة عباد الشمس للكوب أو اضغط "ابدأ"</p>
+
+                        <div class="beaker-container" id="beakerContainer">
+                            <!-- Litmus Paper Source -->
+                            <div class="litmus-paper-source" id="litmusPaperSource">
+                                <div class="litmus-paper"></div>
+                                <div class="litmus-label">ورقة عباد الشمس</div>
+                            </div>
+
+                            <!-- Beaker -->
+                            <div class="beaker" id="beaker">
+                                <div class="liquid-fill" id="liquidFill">
+                                    <div class="liquid-bubbles">
+                                        <div class="liquid-bubble"></div>
+                                        <div class="liquid-bubble"></div>
+                                        <div class="liquid-bubble"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Litmus in Beaker (animated) -->
+                                <div class="litmus-in-beaker original" id="litmusInBeaker"></div>
+
+                                <!-- Reaction Effect -->
+                                <div class="reaction-effect" id="reactionEffect"></div>
+                            </div>
+
+                            <div class="beaker-label" id="beakerLabel">اختر سائل</div>
+                        </div>
+                    </div>
+
+                    <div class="result-box" id="resultBox">
+                        <div class="result-icon" id="resultIcon">🎉</div>
+                        <div class="result-title" id="resultTitle">النتيجة</div>
+                        <div class="result-desc" id="resultDesc">الوصف</div>
+                        <div class="result-color-box" id="resultColorBox">
+                            <div class="color-sample" id="colorSample"></div>
+                            <span id="colorName">اللون</span>
+                        </div>
+                    </div>
+
+                    <div class="explanation" id="explanationBox">
+                        <h4>💡 التفسير العلمي</h4>
+                        <p id="explanationText"></p>
+                    </div>
+
+                    <button class="reset-btn" id="resetBtn" onclick="resetExperiment()">🔄 جرب سائل آخر</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============== SOUND ===============
+        class Sound {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+
+            play(type) {
+                if (this.muted) return;
+                this.init();
+                const c = this.ctx, t = c.currentTime;
+
+                if (type === 'click') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.value = 800; o.type = 'sine';
+                    g.gain.setValueAtTime(0.1, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.05);
+                    o.start(); o.stop(t + 0.05);
+                }
+
+                if (type === 'success') {
+                    [523, 659, 784, 1047].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.1);
+                        g.gain.linearRampToValueAtTime(0.2, t + i * 0.1 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.1 + 0.3);
+                        o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.3);
+                    });
+                }
+
+                if (type === 'error') {
+                    [400, 350, 300].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sawtooth';
+                        g.gain.setValueAtTime(0, t + i * 0.12);
+                        g.gain.linearRampToValueAtTime(0.1, t + i * 0.12 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.12 + 0.15);
+                        o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.15);
+                    });
+                }
+
+                if (type === 'dip') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.setValueAtTime(400, t);
+                    o.frequency.linearRampToValueAtTime(200, t + 0.3);
+                    o.type = 'sine';
+                    g.gain.setValueAtTime(0.15, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.3);
+                    o.start(); o.stop(t + 0.3);
+                }
+
+                if (type === 'fizz') {
+                    const buf = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate);
+                    const d = buf.getChannelData(0);
+                    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.2));
+                    const n = c.createBufferSource(); n.buffer = buf;
+                    const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2000;
+                    const g = c.createGain(); g.gain.setValueAtTime(0.1, t); g.gain.linearRampToValueAtTime(0, t + 0.5);
+                    n.connect(f); f.connect(g); g.connect(c.destination); n.start();
+                }
+
+                if (type === 'change') {
+                    [300, 400, 500, 600].forEach((f, i) => {
+                        setTimeout(() => {
+                            if (this.muted) return;
+                            const o = c.createOscillator(), g = c.createGain();
+                            o.connect(g); g.connect(c.destination);
+                            o.frequency.value = f; o.type = 'triangle';
+                            g.gain.setValueAtTime(0.1, c.currentTime);
+                            g.gain.linearRampToValueAtTime(0, c.currentTime + 0.15);
+                            o.start(); o.stop(c.currentTime + 0.15);
+                        }, i * 100);
+                    });
+                }
+
+                if (type === 'complete') {
+                    [523, 659, 784, 1047, 1319].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.15);
+                        g.gain.linearRampToValueAtTime(0.25, t + i * 0.15 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.15 + 0.4);
+                        o.start(t + i * 0.15); o.stop(t + i * 0.15 + 0.4);
+                    });
+                }
+            }
+
+            toggle() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+        }
+
+        const sound = new Sound();
+
+        function toggleSound() {
+            const muted = sound.toggle();
+            document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+            notify(muted ? '🔇 الصوت مغلق' : '🔊 الصوت مفعّل');
+        }
+
+        // =============== DATA ===============
+        const liquids = {
+            vinegar: {
+                name: 'الخل',
+                icon: '🍶',
+                type: 'acid',
+                result: 'red',
+                resultName: 'أحمر',
+                explain: 'الخل سائل حامضي (pH ≈ 2-3). الأحماض تحتوي على أيونات الهيدروجين (H⁺) التي تتفاعل مع ورقة عباد الشمس وتحولها للون الأحمر.'
+            },
+            soda: {
+                name: 'الصودا',
+                icon: '🧴',
+                type: 'base',
+                result: 'blue',
+                resultName: 'أزرق',
+                explain: 'الصودا (بيكربونات الصوديوم) سائل قلوي (pH ≈ 8-9). القلويات تحتوي على أيونات الهيدروكسيد (OH⁻) التي تحول ورقة عباد الشمس للون الأزرق.'
+            },
+            water: {
+                name: 'الماء',
+                icon: '💧',
+                type: 'neutral',
+                result: 'purple',
+                resultName: 'بنفسجي',
+                explain: 'الماء النقي سائل متعادل (pH = 7). لا يحتوي على زيادة في أيونات H⁺ أو OH⁻، لذلك لا يغير لون ورقة عباد الشمس وتبقى بنفسجية.'
+            }
+        };
+
+        let selected = null;
+        let prediction = null;
+        let done = [];
+        let busy = false;
+        let dragClone = null;
+
+        // =============== NOTIFY ===============
+        function notify(msg, dur = 2500) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), dur);
+        }
+
+        // =============== PROGRESS ===============
+        function updateProgress() {
+            const pct = (done.length / 3) * 100;
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressText').textContent = done.length + '/3';
+
+            if (done.length === 3) {
+                // Show summary, completion message, and restart button
+                document.getElementById('summaryBox').classList.add('visible');
+                document.getElementById('completionMessage').classList.add('visible');
+                document.getElementById('restartAllBtn').classList.add('visible');
+                sound.play('complete');
+                createConfetti();
+                createConfetti(); // Double confetti for celebration!
+                notify('🏆 أحسنت! أكملت جميع التجارب!', 4000);
+            }
+        }
+
+        // =============== SELECT LIQUID ===============
+        function selectLiquid(liq) {
+            if (busy) return;
+            if (document.getElementById('liquid-' + liq).classList.contains('used')) {
+                notify('⚠️ جربت هذا السائل من قبل!');
+                return;
+            }
+
+            sound.play('click');
+            selected = liq;
+
+            // Update UI
+            document.querySelectorAll('.liquid-item').forEach(el => el.classList.remove('selected'));
+            document.getElementById('liquid-' + liq).classList.add('selected');
+            document.getElementById('selectedName').textContent = liquids[liq].name;
+
+            // Update beaker
+            const liquidFill = document.getElementById('liquidFill');
+            liquidFill.className = 'liquid-fill ' + liq;
+            document.getElementById('beakerLabel').textContent = liquids[liq].name + ' ' + liquids[liq].icon;
+
+            // Enable prediction buttons
+            document.getElementById('btnRed').disabled = false;
+            document.getElementById('btnBlue').disabled = false;
+            document.getElementById('btnPurple').disabled = false;
+
+            // Reset prediction
+            prediction = null;
+            document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('startBtn').disabled = true;
+
+            // Reset litmus
+            const litmus = document.getElementById('litmusInBeaker');
+            litmus.className = 'litmus-in-beaker original';
+            litmus.style.top = '-60px';
+
+            // Show litmus paper source
+            document.getElementById('litmusPaperSource').style.display = 'block';
+
+            // Hide previous results
+            hideResults();
+        }
+
+        // =============== SET PREDICTION ===============
+        function setPrediction(pred) {
+            if (!selected) {
+                notify('⚠️ اختر سائل أولاً!');
+                return;
+            }
+            sound.play('click');
+            prediction = pred;
+
+            document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+
+            if (pred === 'red') document.getElementById('btnRed').classList.add('selected');
+            else if (pred === 'blue') document.getElementById('btnBlue').classList.add('selected');
+            else document.getElementById('btnPurple').classList.add('selected');
+
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        // =============== START EXPERIMENT ===============
+        function startExperiment() {
+            if (!selected || !prediction || busy) return;
+
+            busy = true;
+            sound.play('click');
+
+            const liq = liquids[selected];
+            const litmus = document.getElementById('litmusInBeaker');
+            const reaction = document.getElementById('reactionEffect');
+
+            // Hide source paper
+            document.getElementById('litmusPaperSource').style.display = 'none';
+
+            // Disable buttons
+            document.getElementById('startBtn').disabled = true;
+
+            // Step 1: Show and drop litmus
+            litmus.className = 'litmus-in-beaker original visible';
+            litmus.classList.add('dropping');
+            sound.play('dip');
+
+            setTimeout(() => {
+                // Step 2: Dip in liquid
+                litmus.classList.remove('dropping');
+                litmus.classList.add('dipping');
+                sound.play('fizz');
+
+                // Step 3: Color change with reaction effect
+                setTimeout(() => {
+                    litmus.classList.remove('dipping');
+                    litmus.classList.remove('original');
+                    litmus.classList.add(liq.result);
+
+                    // Reaction effect
+                    reaction.className = 'reaction-effect ' + liq.type;
+                    reaction.classList.add('active');
+                    sound.play('change');
+
+                    setTimeout(() => reaction.classList.remove('active'), 1000);
+
+                    // Step 4: Show result
+                    setTimeout(() => showResult(), 1000);
+                }, 1000);
+            }, 800);
+        }
+
+        // =============== SHOW RESULT ===============
+        function showResult() {
+            const liq = liquids[selected];
+            const correct = prediction === liq.result;
+
+            const resultBox = document.getElementById('resultBox');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDesc = document.getElementById('resultDesc');
+            const colorSample = document.getElementById('colorSample');
+            const colorName = document.getElementById('colorName');
+
+            // Set color sample
+            if (liq.result === 'red') colorSample.style.background = '#ef4444';
+            else if (liq.result === 'blue') colorSample.style.background = '#3b82f6';
+            else colorSample.style.background = '#a855f7';
+
+            colorName.textContent = 'اللون: ' + liq.resultName;
+
+            if (correct) {
+                resultBox.className = 'result-box visible correct';
+                resultIcon.textContent = '🎉';
+                resultTitle.textContent = 'إجابة صحيحة!';
+                resultDesc.textContent = 'ورقة عباد الشمس تحولت للون ' + liq.resultName + ' في ' + liq.name;
+                sound.play('success');
+                createConfetti();
+            } else {
+                resultBox.className = 'result-box visible wrong';
+                resultIcon.textContent = '❌';
+                resultTitle.textContent = 'إجابة خاطئة';
+                resultDesc.textContent = 'ورقة عباد الشمس تحولت للون ' + liq.resultName + ' وليس كما توقعت';
+                sound.play('error');
+            }
+
+            document.getElementById('explanationText').textContent = liq.explain;
+            document.getElementById('explanationBox').classList.add('visible');
+            document.getElementById('resetBtn').classList.add('visible');
+
+            // Mark as done
+            if (!done.includes(selected)) {
+                done.push(selected);
+                document.getElementById('liquid-' + selected).classList.add('used');
+                updateProgress();
+            }
+
+            busy = false;
+        }
+
+        // =============== HIDE RESULTS ===============
+        function hideResults() {
+            document.getElementById('resultBox').classList.remove('visible', 'correct', 'wrong');
+            document.getElementById('explanationBox').classList.remove('visible');
+            document.getElementById('resetBtn').classList.remove('visible');
+        }
+
+        // =============== RESET SINGLE EXPERIMENT ===============
+        function resetExperiment() {
+            sound.play('click');
+
+            selected = null;
+            prediction = null;
+
+            document.querySelectorAll('.liquid-item').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+
+            document.getElementById('selectedName').textContent = '___';
+            document.getElementById('btnRed').disabled = true;
+            document.getElementById('btnBlue').disabled = true;
+            document.getElementById('btnPurple').disabled = true;
+            document.getElementById('startBtn').disabled = true;
+
+            // Reset beaker
+            document.getElementById('liquidFill').className = 'liquid-fill';
+            document.getElementById('beakerLabel').textContent = 'اختر سائل';
+
+            // Reset litmus
+            const litmus = document.getElementById('litmusInBeaker');
+            litmus.className = 'litmus-in-beaker original';
+            litmus.style.top = '-60px';
+
+            document.getElementById('litmusPaperSource').style.display = 'block';
+
+            hideResults();
+        }
+
+        // =============== RESTART ALL EXPERIMENTS ===============
+        function restartAllExperiments() {
+            sound.play('click');
+
+            // Reset all data
+            selected = null;
+            prediction = null;
+            done = [];
+            busy = false;
+
+            // Reset progress
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressText').textContent = '0/3';
+
+            // Reset all liquids
+            document.querySelectorAll('.liquid-item').forEach(el => {
+                el.classList.remove('selected', 'used');
+            });
+
+            // Reset prediction buttons
+            document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('btnRed').disabled = true;
+            document.getElementById('btnBlue').disabled = true;
+            document.getElementById('btnPurple').disabled = true;
+
+            // Reset start button
+            document.getElementById('startBtn').disabled = true;
+
+            // Reset selected name
+            document.getElementById('selectedName').textContent = '___';
+
+            // Reset beaker
+            document.getElementById('liquidFill').className = 'liquid-fill';
+            document.getElementById('beakerLabel').textContent = 'اختر سائل';
+
+            // Reset litmus
+            const litmus = document.getElementById('litmusInBeaker');
+            litmus.className = 'litmus-in-beaker original';
+            litmus.style.top = '-60px';
+            document.getElementById('litmusPaperSource').style.display = 'block';
+
+            // Hide results
+            hideResults();
+
+            // Hide summary, completion message, and restart button
+            document.getElementById('summaryBox').classList.remove('visible');
+            document.getElementById('completionMessage').classList.remove('visible');
+            document.getElementById('restartAllBtn').classList.remove('visible');
+
+            notify('🔄 تم إعادة تعيين جميع التجارب! ابدأ من جديد', 3000);
+        }
+
+        // =============== CONFETTI ===============
+        function createConfetti() {
+            const colors = ['#ef4444', '#3b82f6', '#a855f7', '#10b981', '#f59e0b', '#ec4899'];
+            for (let i = 0; i < 50; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDelay = Math.random() * 1 + 's';
+                c.style.animationDuration = (2 + Math.random() * 2) + 's';
+                if (Math.random() > 0.5) c.style.borderRadius = '50%';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4000);
+            }
+        }
+
+        // =============== DRAG AND DROP ===============
+        document.addEventListener('DOMContentLoaded', () => {
+            const litmusSource = document.getElementById('litmusPaperSource');
+            const dropZone = document.getElementById('dropZone');
+
+            litmusSource.addEventListener('mousedown', dragStart);
+            litmusSource.addEventListener('touchstart', dragStart, { passive: false });
+
+            document.addEventListener('mousemove', dragMove);
+            document.addEventListener('touchmove', dragMove, { passive: false });
+
+            document.addEventListener('mouseup', dragEnd);
+            document.addEventListener('touchend', dragEnd);
+
+            function dragStart(e) {
+                if (busy || !selected) {
+                    if (!selected) notify('⚠️ اختر سائل أولاً!');
+                    return;
+                }
+
+                e.preventDefault();
+                sound.play('click');
+
+                const pos = e.touches ? e.touches[0] : e;
+
+                dragClone = document.createElement('div');
+                dragClone.className = 'drag-clone';
+                dragClone.style.left = pos.clientX + 'px';
+                dragClone.style.top = pos.clientY + 'px';
+                document.body.appendChild(dragClone);
+
+                litmusSource.classList.add('dragging');
+            }
+
+            function dragMove(e) {
+                if (!dragClone) return;
+                e.preventDefault();
+
+                const pos = e.touches ? e.touches[0] : e;
+                dragClone.style.left = pos.clientX + 'px';
+                dragClone.style.top = pos.clientY + 'px';
+
+                const beaker = document.getElementById('beaker');
+                const rect = beaker.getBoundingClientRect();
+                const over = pos.clientX >= rect.left && pos.clientX <= rect.right &&
+                    pos.clientY >= rect.top && pos.clientY <= rect.bottom;
+
+                dropZone.classList.toggle('drag-over', over);
+            }
+
+            function dragEnd(e) {
+                if (!dragClone) return;
+
+                const beaker = document.getElementById('beaker');
+                const rect = beaker.getBoundingClientRect();
+                const pos = e.changedTouches ? e.changedTouches[0] : e;
+
+                const over = pos.clientX >= rect.left && pos.clientX <= rect.right &&
+                    pos.clientY >= rect.top && pos.clientY <= rect.bottom;
+
+                if (over && selected && prediction) {
+                    startExperiment();
+                } else if (over && selected && !prediction) {
+                    notify('⚠️ اختر توقعك أولاً!');
+                }
+
+                dragClone.remove();
+                dragClone = null;
+
+                litmusSource.classList.remove('dragging');
+                dropZone.classList.remove('drag-over');
+            }
+
+            notify('👋 مرحباً! اختر سائل وتوقع لون الورقة', 3500);
+        });
+    </script>
+
+</body>
+
+</html>s

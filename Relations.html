@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مخططات العلاقات العلمية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --direct: #10b981;
+            --inverse: #ef4444;
+            --constant: #6366f1;
+            --text-main: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 14px;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 15px;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 12px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar-container span {
+            color: white;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .progress-value {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), #ec4899);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+        }
+
+        .card-title {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        /* =============== RELATIONSHIP SELECTION =============== */
+        .relationship-selection {
+            text-align: center;
+        }
+
+        .relationship-selection h2 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .relationship-selection > p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .relationships-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .relationship-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 20px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .relationship-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .relationship-card.direct:hover,
+        .relationship-card.direct.selected {
+            border-color: var(--direct);
+            background: rgba(16, 185, 129, 0.15);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .relationship-card.inverse:hover,
+        .relationship-card.inverse.selected {
+            border-color: var(--inverse);
+            background: rgba(239, 68, 68, 0.15);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+        }
+
+        .relationship-card.constant:hover,
+        .relationship-card.constant.selected {
+            border-color: var(--constant);
+            background: rgba(99, 102, 241, 0.15);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .rel-graph {
+            width: 60px;
+            height: 40px;
+            margin: 0 auto 12px;
+        }
+
+        .rel-graph svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .rel-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .rel-desc {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .rel-formula {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            color: #a5b4fc;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .start-btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .start-btn:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+        }
+
+        /* =============== EXPERIMENT CONTAINER =============== */
+        .experiment-container {
+            display: none;
+        }
+
+        .experiment-container.active {
+            display: block;
+        }
+
+        /* Main Layout */
+        .experiment-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* Panel Styles */
+        .panel {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .panel-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+        }
+
+        /* Variables Display */
+        .variables-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .var-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .var-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .var-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .var-value.direct { color: var(--direct); text-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
+        .var-value.inverse { color: var(--inverse); text-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
+        .var-value.constant { color: var(--constant); text-shadow: 0 0 20px rgba(99, 102, 241, 0.5); }
+
+        .var-unit {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        /* Visual Demo */
+        .visual-demo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 80px;
+            margin-bottom: 12px;
+        }
+
+        .thermometer {
+            width: 22px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 11px 11px 50% 50%;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .thermo-fill {
+            position: absolute;
+            bottom: 5px;
+            left: 4px;
+            right: 4px;
+            height: 20%;
+            background: linear-gradient(180deg, #ef4444, #dc2626);
+            border-radius: 0 0 50% 50%;
+            transition: height 0.5s;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        .thermo-bulb {
+            width: 16px;
+            height: 16px;
+            background: #ef4444;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+        }
+
+        .beaker-demo {
+            width: 60px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .beaker-liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.5), rgba(14, 165, 233, 0.8));
+        }
+
+        .bubbles-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+        }
+
+        .bubble.active {
+            animation: bubbleRise var(--duration, 2s) ease-out infinite;
+        }
+
+        @keyframes bubbleRise {
+            0% { transform: translateY(0); opacity: 0.8; }
+            100% { transform: translateY(-60px); opacity: 0; }
+        }
+
+        /* Cube */
+        .cube-3d {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-radius: 8px;
+            transition: all 0.5s;
+            box-shadow: 8px 8px 0 rgba(239, 68, 68, 0.3), 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Shapes */
+        .shapes-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .shape-item {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0.4;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .shape-item:hover {
+            opacity: 0.7;
+        }
+
+        .shape-item.active {
+            opacity: 1;
+            transform: scale(1.15);
+            background: rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .shape-sphere {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+        }
+
+        .shape-cube {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border-radius: 6px;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+        }
+
+        .shape-cylinder {
+            width: 26px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border-radius: 13px;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+        }
+
+        .scale-display {
+            background: #1f2937;
+            color: #10b981;
+            font-family: monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 8px;
+            margin-top: 8px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Slider */
+        .slider-section {
+            margin-top: auto;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: white;
+        }
+
+        .slider-label span:last-child {
+            color: var(--text-secondary);
+        }
+
+        .custom-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+        }
+
+        .slider-range {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* Graph */
+        .graph-area {
+            position: relative;
+            width: 100%;
+            height: 160px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+
+        .graph-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .axis-label {
+            position: absolute;
+            color: var(--text-secondary);
+            font-size: 0.65rem;
+        }
+
+        .x-label {
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .y-label {
+            top: 50%;
+            right: 5px;
+            transform: translateY(-50%) rotate(-90deg);
+        }
+
+        .info-note {
+            background: rgba(251, 191, 36, 0.1);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: var(--warning);
+            text-align: center;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        /* =============== BOTTOM SECTION =============== */
+        .bottom-section {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            margin-top: 15px;
+        }
+
+        .prediction-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pred-question {
+            font-size: 1.1rem;
+            font-weight: 700;
+            flex: 1;
+            min-width: 200px;
+            color: white;
+        }
+
+        .pred-buttons {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .pred-btn {
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Tajawal', sans-serif;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pred-btn:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .pred-btn.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .pred-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .experiment-btn {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .experiment-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .experiment-btn:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .result-section.visible {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 15px;
+            align-items: center;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+        }
+
+        .result-badge.correct {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            border: 2px solid var(--success);
+        }
+
+        .result-badge.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.3));
+            border: 2px solid var(--danger);
+        }
+
+        .result-badge .icon {
+            font-size: 1.8rem;
+        }
+
+        .result-badge .text strong {
+            display: block;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .result-badge .text span {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .explanation-mini {
+            background: rgba(251, 191, 36, 0.15);
+            border: 2px solid var(--warning);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .explanation-mini strong {
+            color: var(--warning);
+            font-size: 0.95rem;
+        }
+
+        .explanation-mini code {
+            display: block;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            color: #a5b4fc;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .back-btn { background: linear-gradient(135deg, #64748b, #475569); }
+        .back-btn:hover { box-shadow: 0 8px 25px rgba(100, 116, 139, 0.4); }
+
+        .reset-btn { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .reset-btn:hover { box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4); }
+
+        .next-btn { background: linear-gradient(135deg, var(--success), #059669); }
+        .next-btn:hover { box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4); }
+
+        /* Utilities */
+        .mass-note {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .mass-note strong {
+            color: white;
+        }
+
+        /* Completion */
+        .completion-box {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .completion-box .trophy {
+            font-size: 4rem;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .completion-box h3 {
+            font-size: 1.5rem;
+            margin: 15px 0;
+            color: white;
+        }
+
+        .completion-box p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Sound Button */
+        .sound-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .experiment-main {
+                grid-template-columns: 1fr;
+            }
+            .relationships-grid {
+                grid-template-columns: 1fr;
+            }
+            .result-section.visible {
+                grid-template-columns: 1fr;
+            }
+            .prediction-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .pred-buttons {
+                justify-content: center;
+            }
+            .action-btns {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="notification" id="notification"></div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+
+    <div class="container">
+        <header class="header">
+            <h1>📊 مخططات العلاقات العلمية</h1>
+            <p>تعلم قراءة الرسوم البيانية وفهم العلاقات</p>
+        </header>
+
+        <div class="progress-bar-container">
+            <span>📊 التقدم:</span>
+            <div class="progress-track">
+                <div class="progress-value" id="progressBar"></div>
+            </div>
+            <span id="progressText">0/3</span>
+        </div>
+
+        <!-- =============== RELATIONSHIP SELECTION =============== -->
+        <div class="card relationship-selection" id="relationshipSelection">
+            <div class="card-title">🎯 اختر نوع العلاقة</div>
+            <h2>اختر نوع العلاقة التي تريد استكشافها</h2>
+            <p>تعلم الفرق بين العلاقة الطردية والعكسية والثابتة</p>
+
+            <div class="relationships-grid">
+                <div class="relationship-card direct" id="cardDirect" onclick="selectRelationship('direct')">
+                    <div class="rel-graph">
+                        <svg viewBox="0 0 60 40">
+                            <line x1="5" y1="35" x2="55" y2="35" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                            <line x1="5" y1="35" x2="5" y2="5" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                            <line x1="8" y1="32" x2="52" y2="8" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="rel-name">العلاقة الطردية</div>
+                    <div class="rel-desc">كلما زاد المتغير الأول، زاد الثاني</div>
+                    <span class="rel-formula">X↑ → Y↑</span>
+                </div>
+
+                <div class="relationship-card inverse" id="cardInverse" onclick="selectRelationship('inverse')">
+                    <div class="rel-graph">
+                        <svg viewBox="0 0 60 40">
+                            <line x1="5" y1="35" x2="55" y2="35" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                            <line x1="5" y1="35" x2="5" y2="5" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                            <line x1="8" y1="8" x2="52" y2="32" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="rel-name">العلاقة العكسية</div>
+                    <div class="rel-desc">كلما زاد المتغير الأول، قلّ الثاني</div>
+                    <span class="rel-formula">X↑ → Y↓</span>
+                </div>
+
+                <div class="relationship-card constant" id="cardConstant" onclick="selectRelationship('constant')">
+                    <div class="rel-graph">
+                        <svg viewBox="0 0 60 40">
+                            <line x1="5" y1="35" x2="55" y2="35" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                            <line x1="5" y1="35" x2="5" y2="5" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                            <line x1="8" y1="20" x2="52" y2="20" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="rel-name">العلاقة الثابتة</div>
+                    <div class="rel-desc">المتغير الثاني لا يتأثر بالأول</div>
+                    <span class="rel-formula">X↑↓ → Y=</span>
+                </div>
+            </div>
+
+            <button class="start-btn" id="startBtn" onclick="startExperiment()" disabled>🚀 ابدأ التجربة</button>
+        </div>
+
+        <!-- =============== DIRECT RELATIONSHIP =============== -->
+        <div class="experiment-container" id="directExperiment">
+            <div class="card">
+                <div class="card-title" style="background: linear-gradient(135deg, var(--direct), #059669);">📈 العلاقة الطردية - الحرارة وسرعة التفاعل</div>
+                
+                <div class="experiment-main">
+                    <!-- Left: Interactive -->
+                    <div class="panel">
+                        <div class="panel-title">⚗️ منطقة التجربة</div>
+                        
+                        <div class="variables-row">
+                            <div class="var-box">
+                                <div class="var-label">🌡️ درجة الحرارة (X)</div>
+                                <div class="var-value direct" id="directTempValue">25</div>
+                                <div class="var-unit">°C</div>
+                            </div>
+                            <div class="var-box">
+                                <div class="var-label">⚡ سرعة التفاعل (Y)</div>
+                                <div class="var-value direct" id="directSpeedValue">1.0</div>
+                                <div class="var-unit">mol/s</div>
+                            </div>
+                        </div>
+
+                        <div class="visual-demo">
+                            <div class="thermometer">
+                                <div class="thermo-fill" id="directThermoFill"></div>
+                                <div class="thermo-bulb"></div>
+                            </div>
+                            <div class="beaker-demo">
+                                <div class="beaker-liquid"></div>
+                                <div class="bubbles-container" id="directBubbles">
+                                    <div class="bubble" style="left: 20%; bottom: 10%;"></div>
+                                    <div class="bubble" style="left: 50%; bottom: 5%;"></div>
+                                    <div class="bubble" style="left: 70%; bottom: 15%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="slider-section">
+                            <div class="slider-label">
+                                <span>🌡️ درجة الحرارة</span>
+                                <span>حرك الشريط</span>
+                            </div>
+                            <input type="range" class="custom-slider" id="directSlider" min="0" max="100" value="25" oninput="updateDirectExperiment()">
+                            <div class="slider-range">
+                                <span>0°C</span>
+                                <span>50°C</span>
+                                <span>100°C</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Graph -->
+                    <div class="panel">
+                        <div class="panel-title">📊 الرسم البياني</div>
+                        <div class="graph-area">
+                            <svg class="graph-svg" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid meet">
+                                <defs>
+                                    <pattern id="grid1" width="30" height="20" patternUnits="userSpaceOnUse">
+                                        <path d="M 30 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#grid1)"/>
+                                <line x1="40" y1="140" x2="290" y2="140" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                                <line x1="40" y1="140" x2="40" y2="10" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                                <polyline id="directDataLine" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" points="40,140"/>
+                                <circle id="directDataPoint" cx="40" cy="140" r="8" fill="#10b981" style="filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.8));"/>
+                            </svg>
+                            <span class="axis-label x-label">درجة الحرارة</span>
+                            <span class="axis-label y-label">السرعة</span>
+                        </div>
+                        <div class="info-note">💡 زيادة الحرارة = زيادة طاقة الجزيئات = تفاعل أسرع</div>
+                    </div>
+                </div>
+
+                <!-- Bottom: Prediction -->
+                <div class="bottom-section">
+                    <div class="prediction-row">
+                        <div class="pred-question">❓ لو زوّدنا الحرارة، سرعة التفاعل هتعمل إيه؟</div>
+                        <div class="pred-buttons">
+                            <button class="pred-btn" id="directPredIncrease" onclick="setPrediction('direct', 'increase')">
+                                <span>📈</span> تزيد
+                            </button>
+                            <button class="pred-btn" id="directPredDecrease" onclick="setPrediction('direct', 'decrease')">
+                                <span>📉</span> تقل
+                            </button>
+                            <button class="pred-btn" id="directPredSame" onclick="setPrediction('direct', 'same')">
+                                <span>➡️</span> ثابتة
+                            </button>
+                            <button class="experiment-btn" id="directStartBtn" onclick="runDirectExperiment()" disabled>
+                                🔬 ابدأ التجربة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="result-section" id="directResultSection">
+                        <div class="result-badge" id="directResultBadge">
+                            <span class="icon" id="directResultIcon">🎉</span>
+                            <div class="text">
+                                <strong id="directResultTitle">صحيح!</strong>
+                                <span id="directResultDesc">أحسنت</span>
+                            </div>
+                        </div>
+                        <div class="explanation-mini">
+                            <strong>💡 التفسير:</strong> زيادة الحرارة تزيد طاقة الجزيئات فتتصادم أكثر
+                            <code>↑ حرارة → ↑ طاقة → ↑ سرعة</code>
+                        </div>
+                        <div class="action-btns">
+                            <button class="action-btn back-btn" onclick="goToSelection()">
+                                🔙 العودة
+                            </button>
+                            <button class="action-btn reset-btn" onclick="resetDirect()">
+                                🔄 إعادة
+                            </button>
+                            <button class="action-btn next-btn" onclick="selectRelationship('inverse'); startExperiment();">
+                                ➡️ التالي
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============== INVERSE RELATIONSHIP =============== -->
+        <div class="experiment-container" id="inverseExperiment">
+            <div class="card">
+                <div class="card-title" style="background: linear-gradient(135deg, var(--inverse), #dc2626);">📉 العلاقة العكسية - الحجم والكثافة</div>
+                
+                <div class="experiment-main">
+                    <div class="panel">
+                        <div class="panel-title">⚗️ منطقة التجربة</div>
+                        
+                        <div class="variables-row">
+                            <div class="var-box">
+                                <div class="var-label">📦 الحجم (X)</div>
+                                <div class="var-value inverse" id="inverseVolumeValue">50</div>
+                                <div class="var-unit">cm³</div>
+                            </div>
+                            <div class="var-box">
+                                <div class="var-label">⚖️ الكثافة (Y)</div>
+                                <div class="var-value inverse" id="inverseDensityValue">2.0</div>
+                                <div class="var-unit">g/cm³</div>
+                            </div>
+                        </div>
+
+                        <div class="mass-note">📌 الكتلة ثابتة = <strong>100g</strong></div>
+
+                        <div class="visual-demo">
+                            <div class="cube-3d" id="inverseCube"></div>
+                        </div>
+
+                        <div class="slider-section">
+                            <div class="slider-label">
+                                <span>📦 حجم الجسم</span>
+                                <span>حرك الشريط</span>
+                            </div>
+                            <input type="range" class="custom-slider" id="inverseSlider" min="20" max="200" value="50" oninput="updateInverseExperiment()">
+                            <div class="slider-range">
+                                <span>صغير</span>
+                                <span>متوسط</span>
+                                <span>كبير</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-title">📊 الرسم البياني</div>
+                        <div class="graph-area">
+                            <svg class="graph-svg" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid meet">
+                                <defs>
+                                    <pattern id="grid2" width="30" height="20" patternUnits="userSpaceOnUse">
+                                        <path d="M 30 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#grid2)"/>
+                                <line x1="40" y1="140" x2="290" y2="140" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                                <line x1="40" y1="140" x2="40" y2="10" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                                <polyline id="inverseDataLine" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" points="40,20"/>
+                                <circle id="inverseDataPoint" cx="40" cy="20" r="8" fill="#ef4444" style="filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.8));"/>
+                            </svg>
+                            <span class="axis-label x-label">الحجم</span>
+                            <span class="axis-label y-label">الكثافة</span>
+                        </div>
+                        <div class="info-note">💡 الكثافة = الكتلة ÷ الحجم (زيادة الحجم تقلل الكثافة)</div>
+                    </div>
+                </div>
+
+                <div class="bottom-section">
+                    <div class="prediction-row">
+                        <div class="pred-question">❓ لما الحجم يزيد (والكتلة ثابتة)، الكثافة هتعمل إيه؟</div>
+                        <div class="pred-buttons">
+                            <button class="pred-btn" id="inversePredIncrease" onclick="setPrediction('inverse', 'increase')">
+                                <span>📈</span> تزيد
+                            </button>
+                            <button class="pred-btn" id="inversePredDecrease" onclick="setPrediction('inverse', 'decrease')">
+                                <span>📉</span> تقل
+                            </button>
+                            <button class="pred-btn" id="inversePredSame" onclick="setPrediction('inverse', 'same')">
+                                <span>➡️</span> ثابتة
+                            </button>
+                            <button class="experiment-btn" id="inverseStartBtn" onclick="runInverseExperiment()" disabled>
+                                🔬 ابدأ التجربة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="result-section" id="inverseResultSection">
+                        <div class="result-badge" id="inverseResultBadge">
+                            <span class="icon" id="inverseResultIcon">🎉</span>
+                            <div class="text">
+                                <strong id="inverseResultTitle">صحيح!</strong>
+                                <span id="inverseResultDesc">أحسنت</span>
+                            </div>
+                        </div>
+                        <div class="explanation-mini">
+                            <strong>💡 التفسير:</strong> الكثافة = الكتلة ÷ الحجم، زيادة المقام تقلل الناتج
+                            <code>كثافة = 100g ÷ حجم</code>
+                        </div>
+                        <div class="action-btns">
+                            <button class="action-btn back-btn" onclick="goToSelection()">
+                                🔙 العودة
+                            </button>
+                            <button class="action-btn reset-btn" onclick="resetInverse()">
+                                🔄 إعادة
+                            </button>
+                            <button class="action-btn next-btn" onclick="selectRelationship('constant'); startExperiment();">
+                                ➡️ التالي
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============== CONSTANT RELATIONSHIP =============== -->
+        <div class="experiment-container" id="constantExperiment">
+            <div class="card">
+                <div class="card-title" style="background: linear-gradient(135deg, var(--constant), #4f46e5);">➡️ العلاقة الثابتة - الشكل والكتلة</div>
+                
+                <div class="experiment-main">
+                    <div class="panel">
+                        <div class="panel-title">⚗️ منطقة التجربة</div>
+                        
+                        <div class="variables-row">
+                            <div class="var-box">
+                                <div class="var-label">🔷 الشكل (X)</div>
+                                <div class="var-value constant" id="constantShapeValue" style="font-size: 1.2rem;">كرة</div>
+                            </div>
+                            <div class="var-box">
+                                <div class="var-label">⚖️ الكتلة (Y)</div>
+                                <div class="var-value constant" id="constantMassValue">150</div>
+                                <div class="var-unit">g</div>
+                            </div>
+                        </div>
+
+                        <div class="visual-demo" style="flex-direction: column; gap: 10px;">
+                            <div class="shapes-row" id="shapesContainer">
+                                <div class="shape-item active" onclick="selectShape('sphere')">
+                                    <div class="shape-sphere"></div>
+                                </div>
+                                <div class="shape-item" onclick="selectShape('cube')">
+                                    <div class="shape-cube"></div>
+                                </div>
+                                <div class="shape-item" onclick="selectShape('cylinder')">
+                                    <div class="shape-cylinder"></div>
+                                </div>
+                            </div>
+                            <div class="scale-display" id="scaleDisplay">150 g</div>
+                        </div>
+
+                        <div class="slider-section">
+                            <div class="slider-label">
+                                <span>🔷 شكل الجسم</span>
+                                <span>غير الشكل</span>
+                            </div>
+                            <input type="range" class="custom-slider" id="constantSlider" min="0" max="2" value="0" step="1" oninput="updateConstantExperiment()">
+                            <div class="slider-range">
+                                <span>كرة</span>
+                                <span>مكعب</span>
+                                <span>أسطوانة</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-title">📊 الرسم البياني</div>
+                        <div class="graph-area">
+                            <svg class="graph-svg" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid meet">
+                                <defs>
+                                    <pattern id="grid3" width="30" height="20" patternUnits="userSpaceOnUse">
+                                        <path d="M 30 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#grid3)"/>
+                                <line x1="40" y1="140" x2="290" y2="140" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                                <line x1="40" y1="140" x2="40" y2="10" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                                <line x1="40" y1="75" x2="290" y2="75" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+                                <circle id="constantDataPoint" cx="40" cy="75" r="8" fill="#6366f1" style="filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.8));"/>
+                            </svg>
+                            <span class="axis-label x-label">الشكل</span>
+                            <span class="axis-label y-label">الكتلة</span>
+                        </div>
+                        <div class="info-note">💡 الكتلة = كمية المادة (لا تتغير بتغير الشكل)</div>
+                    </div>
+                </div>
+
+                <div class="bottom-section">
+                    <div class="prediction-row">
+                        <div class="pred-question">❓ لو غيرنا شكل الجسم، الكتلة هتعمل إيه؟</div>
+                        <div class="pred-buttons">
+                            <button class="pred-btn" id="constantPredIncrease" onclick="setPrediction('constant', 'increase')">
+                                <span>📈</span> تزيد
+                            </button>
+                            <button class="pred-btn" id="constantPredDecrease" onclick="setPrediction('constant', 'decrease')">
+                                <span>📉</span> تقل
+                            </button>
+                            <button class="pred-btn" id="constantPredSame" onclick="setPrediction('constant', 'same')">
+                                <span>➡️</span> ثابتة
+                            </button>
+                            <button class="experiment-btn" id="constantStartBtn" onclick="runConstantExperiment()" disabled>
+                                🔬 ابدأ التجربة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="result-section" id="constantResultSection">
+                        <div class="result-badge" id="constantResultBadge">
+                            <span class="icon" id="constantResultIcon">🎉</span>
+                            <div class="text">
+                                <strong id="constantResultTitle">صحيح!</strong>
+                                <span id="constantResultDesc">أحسنت</span>
+                            </div>
+                        </div>
+                        <div class="explanation-mini">
+                            <strong>💡 التفسير:</strong> تغيير الشكل لا يغير كمية المادة
+                            <code>الكتلة = كمية المادة (ثابتة)</code>
+                        </div>
+                        <div class="action-btns">
+                            <button class="action-btn back-btn" onclick="goToSelection()">
+                                🔙 العودة
+                            </button>
+                            <button class="action-btn reset-btn" onclick="resetConstant()">
+                                🔄 إعادة
+                            </button>
+                            <button class="action-btn next-btn" onclick="completeAll()">
+                                🏆 إنهاء
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============== COMPLETION =============== -->
+        <div class="card" id="completionCard" style="display: none;">
+            <div class="completion-box">
+                <div class="trophy">🏆</div>
+                <h3>مبروك! أكملت جميع العلاقات!</h3>
+                <p>تعلمت الفرق بين العلاقة الطردية والعكسية والثابتة</p>
+            </div>
+            <button class="start-btn" style="margin-top: 15px; width: 100%;" onclick="restartAll()">🔄 البدء من جديد</button>
+        </div>
+    </div>
+
+       <script>
+        // =============== SOUND ===============
+        class Sound {
+            constructor() { this.ctx = null; this.muted = false; }
+            init() {
+                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            play(type) {
+                if (this.muted) return;
+                this.init();
+                const c = this.ctx, t = c.currentTime;
+                if (type === 'click') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.value = 800; o.type = 'sine';
+                    g.gain.setValueAtTime(0.1, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.05);
+                    o.start(); o.stop(t + 0.05);
+                }
+                if (type === 'success') {
+                    [523, 659, 784, 1047].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.1);
+                        g.gain.linearRampToValueAtTime(0.2, t + i * 0.1 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.1 + 0.3);
+                        o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.3);
+                    });
+                }
+                if (type === 'error') {
+                    [400, 350, 300].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sawtooth';
+                        g.gain.setValueAtTime(0, t + i * 0.12);
+                        g.gain.linearRampToValueAtTime(0.1, t + i * 0.12 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.12 + 0.15);
+                        o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.15);
+                    });
+                }
+                if (type === 'slide') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.value = 400 + Math.random() * 200; o.type = 'sine';
+                    g.gain.setValueAtTime(0.05, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.1);
+                    o.start(); o.stop(t + 0.1);
+                }
+                if (type === 'complete') {
+                    [523, 659, 784, 1047, 1319].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.15);
+                        g.gain.linearRampToValueAtTime(0.25, t + i * 0.15 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.15 + 0.4);
+                        o.start(t + i * 0.15); o.stop(t + i * 0.15 + 0.4);
+                    });
+                }
+            }
+            toggle() { this.muted = !this.muted; return this.muted; }
+        }
+
+        const sound = new Sound();
+        function toggleSound() {
+            const muted = sound.toggle();
+            document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+            notify(muted ? '🔇 الصوت مغلق' : '🔊 الصوت مفعّل');
+        }
+
+        // =============== VARIABLES ===============
+        let selectedRelationship = null;
+        let predictions = { direct: null, inverse: null, constant: null };
+        let completedRelationships = { direct: false, inverse: false, constant: false };
+        let experimentStarted = { direct: false, inverse: false, constant: false };
+        let dataPoints = { direct: [], inverse: [], constant: [] };
+
+        // =============== NOTIFY ===============
+        function notify(msg, dur = 2500) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), dur);
+        }
+
+        // =============== CONFETTI ===============
+        function createConfetti() {
+            const colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#3b82f6'];
+            for (let i = 0; i < 50; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDelay = Math.random() * 1 + 's';
+                c.style.animationDuration = (2 + Math.random() * 2) + 's';
+                if (Math.random() > 0.5) c.style.borderRadius = '50%';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4000);
+            }
+        }
+
+        // =============== PROGRESS ===============
+        function updateProgress() {
+            const completed = Object.values(completedRelationships).filter(v => v).length;
+            document.getElementById('progressBar').style.width = (completed / 3 * 100) + '%';
+            document.getElementById('progressText').textContent = `${completed}/3`;
+        }
+
+        // =============== SELECT RELATIONSHIP ===============
+        function selectRelationship(type) {
+            sound.play('click');
+            selectedRelationship = type;
+            document.querySelectorAll('.relationship-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('card' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('selected');
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        function startExperiment() {
+            if (!selectedRelationship) return;
+            sound.play('click');
+            document.getElementById('relationshipSelection').style.display = 'none';
+            document.getElementById('completionCard').style.display = 'none';
+            document.querySelectorAll('.experiment-container').forEach(e => e.classList.remove('active'));
+            resetExperimentState(selectedRelationship);
+            document.getElementById(selectedRelationship + 'Experiment').classList.add('active');
+            const names = { direct: 'الطردية', inverse: 'العكسية', constant: 'الثابتة' };
+            notify(`📊 تجربة العلاقة ${names[selectedRelationship]}`, 2000);
+        }
+
+        function goToSelection() {
+            sound.play('click');
+            document.querySelectorAll('.experiment-container').forEach(e => e.classList.remove('active'));
+            document.getElementById('completionCard').style.display = 'none';
+            document.getElementById('relationshipSelection').style.display = 'block';
+            document.querySelectorAll('.relationship-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('startBtn').disabled = true;
+            selectedRelationship = null;
+            updateProgress();
+        }
+
+        // =============== SET PREDICTION ===============
+        function setPrediction(type, prediction) {
+            sound.play('click');
+            predictions[type] = prediction;
+            document.querySelectorAll(`#${type}Experiment .pred-btn`).forEach(b => b.classList.remove('selected'));
+            document.getElementById(`${type}Pred${prediction.charAt(0).toUpperCase() + prediction.slice(1)}`).classList.add('selected');
+            document.getElementById(`${type}StartBtn`).disabled = false;
+        }
+
+        // =============== RESET STATE ===============
+        function resetExperimentState(type) {
+            predictions[type] = null;
+            experimentStarted[type] = false;
+            dataPoints[type] = [];
+            document.querySelectorAll(`#${type}Experiment .pred-btn`).forEach(b => {
+                b.classList.remove('selected');
+                b.disabled = false;
+            });
+            document.getElementById(`${type}StartBtn`).disabled = true;
+            document.getElementById(`${type}ResultSection`).classList.remove('visible');
+
+            if (type === 'direct') {
+                document.getElementById('directSlider').value = 25;
+                updateDirectDisplay(25);
+                document.getElementById('directDataLine').setAttribute('points', '40,140');
+                document.getElementById('directDataPoint').setAttribute('cx', '40');
+                document.getElementById('directDataPoint').setAttribute('cy', '140');
+            } else if (type === 'inverse') {
+                document.getElementById('inverseSlider').value = 50;
+                updateInverseDisplay(50);
+                document.getElementById('inverseDataLine').setAttribute('points', '40,20');
+                document.getElementById('inverseDataPoint').setAttribute('cx', '40');
+                document.getElementById('inverseDataPoint').setAttribute('cy', '20');
+            } else if (type === 'constant') {
+                document.getElementById('constantSlider').value = 0;
+                updateConstantDisplay(0);
+            }
+        }
+
+        // =============== DIRECT RELATIONSHIP ===============
+        function runDirectExperiment() {
+            if (!predictions.direct) return;
+            sound.play('click');
+            experimentStarted.direct = true;
+            document.getElementById('directStartBtn').disabled = true;
+            document.querySelectorAll('#directExperiment .pred-btn').forEach(b => b.disabled = true);
+            notify('👆 حرك شريط الحرارة لرؤية التأثير', 3000);
+        }
+
+        function updateDirectExperiment() {
+            const temp = parseInt(document.getElementById('directSlider').value);
+            updateDirectDisplay(temp);
+            if (experimentStarted.direct) {
+                sound.play('slide');
+                updateDirectGraph(temp);
+                if (temp >= 70 && !completedRelationships.direct) {
+                    setTimeout(() => showDirectResult(), 500);
+                }
+            }
+        }
+
+        function updateDirectDisplay(temp) {
+            document.getElementById('directTempValue').textContent = temp;
+            const speed = (0.5 + (temp / 100) * 3.5).toFixed(1);
+            document.getElementById('directSpeedValue').textContent = speed;
+            document.getElementById('directThermoFill').style.height = (20 + (temp / 100) * 60) + '%';
+            const bubbles = document.querySelectorAll('#directBubbles .bubble');
+            const duration = 3 - (temp / 100) * 2.5;
+            bubbles.forEach((b, i) => {
+                b.classList.add('active');
+                b.style.setProperty('--duration', duration + 's');
+                b.style.animationDelay = (i * 0.3) + 's';
+            });
+        }
+
+        function updateDirectGraph(temp) {
+            const x = 40 + (temp / 100) * 250;
+            const speed = 0.5 + (temp / 100) * 3.5;
+            const y = 140 - (speed / 4) * 130;
+            dataPoints.direct.push({ x, y });
+            if (dataPoints.direct.length > 20) dataPoints.direct.shift();
+            document.getElementById('directDataLine').setAttribute('points', dataPoints.direct.map(p => `${p.x},${p.y}`).join(' '));
+            document.getElementById('directDataPoint').setAttribute('cx', x);
+            document.getElementById('directDataPoint').setAttribute('cy', y);
+        }
+
+        function showDirectResult() {
+            const correct = predictions.direct === 'increase';
+            const badge = document.getElementById('directResultBadge');
+            const icon = document.getElementById('directResultIcon');
+            const title = document.getElementById('directResultTitle');
+            const desc = document.getElementById('directResultDesc');
+
+            if (correct) {
+                badge.className = 'result-badge correct';
+                icon.textContent = '🎉';
+                title.textContent = 'إجابة صحيحة!';
+                desc.textContent = 'زيادة الحرارة = زيادة السرعة';
+                sound.play('success');
+                createConfetti();
+            } else {
+                badge.className = 'result-badge wrong';
+                icon.textContent = '❌';
+                title.textContent = 'إجابة خاطئة';
+                desc.textContent = 'السرعة تزداد مع الحرارة';
+                sound.play('error');
+            }
+
+            document.getElementById('directResultSection').classList.add('visible');
+            if (!completedRelationships.direct) {
+                completedRelationships.direct = true;
+                updateProgress();
+            }
+        }
+
+        function resetDirect() {
+            sound.play('click');
+            resetExperimentState('direct');
+            notify('🔄 تم إعادة التجربة', 2000);
+        }
+
+        // =============== INVERSE RELATIONSHIP ===============
+        function runInverseExperiment() {
+            if (!predictions.inverse) return;
+            sound.play('click');
+            experimentStarted.inverse = true;
+            document.getElementById('inverseStartBtn').disabled = true;
+            document.querySelectorAll('#inverseExperiment .pred-btn').forEach(b => b.disabled = true);
+            notify('👆 حرك شريط الحجم لرؤية التأثير', 3000);
+        }
+
+        function updateInverseExperiment() {
+            const volume = parseInt(document.getElementById('inverseSlider').value);
+            updateInverseDisplay(volume);
+            if (experimentStarted.inverse) {
+                sound.play('slide');
+                updateInverseGraph(volume);
+                if (volume >= 150 && !completedRelationships.inverse) {
+                    setTimeout(() => showInverseResult(), 500);
+                }
+            }
+        }
+
+        function updateInverseDisplay(volume) {
+            document.getElementById('inverseVolumeValue').textContent = volume;
+            const density = (100 / volume).toFixed(2);
+            document.getElementById('inverseDensityValue').textContent = density;
+            const cubeSize = 30 + (volume / 200) * 60;
+            document.getElementById('inverseCube').style.width = cubeSize + 'px';
+            document.getElementById('inverseCube').style.height = cubeSize + 'px';
+        }
+
+        function updateInverseGraph(volume) {
+            const x = 40 + ((volume - 20) / 180) * 250;
+            const density = 100 / volume;
+            const y = 140 - (density / 5) * 130;
+            dataPoints.inverse.push({ x, y });
+            if (dataPoints.inverse.length > 20) dataPoints.inverse.shift();
+            document.getElementById('inverseDataLine').setAttribute('points', dataPoints.inverse.map(p => `${p.x},${p.y}`).join(' '));
+            document.getElementById('inverseDataPoint').setAttribute('cx', x);
+            document.getElementById('inverseDataPoint').setAttribute('cy', y);
+        }
+
+        function showInverseResult() {
+            const correct = predictions.inverse === 'decrease';
+            const badge = document.getElementById('inverseResultBadge');
+            const icon = document.getElementById('inverseResultIcon');
+            const title = document.getElementById('inverseResultTitle');
+            const desc = document.getElementById('inverseResultDesc');
+
+            if (correct) {
+                badge.className = 'result-badge correct';
+                icon.textContent = '🎉';
+                title.textContent = 'إجابة صحيحة!';
+                desc.textContent = 'زيادة الحجم = نقص الكثافة';
+                sound.play('success');
+                createConfetti();
+            } else {
+                badge.className = 'result-badge wrong';
+                icon.textContent = '❌';
+                title.textContent = 'إجابة خاطئة';
+                desc.textContent = 'الكثافة تقل مع زيادة الحجم';
+                sound.play('error');
+            }
+
+            document.getElementById('inverseResultSection').classList.add('visible');
+            if (!completedRelationships.inverse) {
+                completedRelationships.inverse = true;
+                updateProgress();
+            }
+        }
+
+        function resetInverse() {
+            sound.play('click');
+            resetExperimentState('inverse');
+            notify('🔄 تم إعادة التجربة', 2000);
+        }
+
+        // =============== CONSTANT RELATIONSHIP ===============
+        function runConstantExperiment() {
+            if (!predictions.constant) return;
+            sound.play('click');
+            experimentStarted.constant = true;
+            document.getElementById('constantStartBtn').disabled = true;
+            document.querySelectorAll('#constantExperiment .pred-btn').forEach(b => b.disabled = true);
+            notify('👆 غير شكل الجسم ولاحظ الكتلة', 3000);
+        }
+
+        function updateConstantExperiment() {
+            const shapeIndex = parseInt(document.getElementById('constantSlider').value);
+            updateConstantDisplay(shapeIndex);
+            if (experimentStarted.constant) {
+                sound.play('slide');
+                updateConstantGraph(shapeIndex);
+                if (shapeIndex === 2 && !completedRelationships.constant) {
+                    setTimeout(() => showConstantResult(), 500);
+                }
+            }
+        }
+
+        function updateConstantDisplay(shapeIndex) {
+            const shapes = ['كرة', 'مكعب', 'أسطوانة'];
+            document.getElementById('constantShapeValue').textContent = shapes[shapeIndex];
+            document.getElementById('constantMassValue').textContent = '150';
+            document.getElementById('scaleDisplay').textContent = '150 g';
+            document.querySelectorAll('.shape-item').forEach((item, i) => {
+                item.classList.toggle('active', i === shapeIndex);
+            });
+            const x = 40 + (shapeIndex / 2) * 250;
+            document.getElementById('constantDataPoint').setAttribute('cx', x);
+        }
+
+        function selectShape(shapeName) {
+            const shapes = ['sphere', 'cube', 'cylinder'];
+            const index = shapes.indexOf(shapeName);
+            document.getElementById('constantSlider').value = index;
+            updateConstantExperiment();
+        }
+
+        function updateConstantGraph(shapeIndex) {
+            const x = 40 + (shapeIndex / 2) * 250;
+            document.getElementById('constantDataPoint').setAttribute('cx', x);
+        }
+
+        function showConstantResult() {
+            const correct = predictions.constant === 'same';
+            const badge = document.getElementById('constantResultBadge');
+            const icon = document.getElementById('constantResultIcon');
+            const title = document.getElementById('constantResultTitle');
+            const desc = document.getElementById('constantResultDesc');
+
+            if (correct) {
+                badge.className = 'result-badge correct';
+                icon.textContent = '🎉';
+                title.textContent = 'إجابة صحيحة!';
+                desc.textContent = 'الكتلة ثابتة مهما تغير الشكل';
+                sound.play('success');
+                createConfetti();
+            } else {
+                badge.className = 'result-badge wrong';
+                icon.textContent = '❌';
+                title.textContent = 'إجابة خاطئة';
+                desc.textContent = 'الكتلة لا تتغير بتغير الشكل';
+                sound.play('error');
+            }
+
+            document.getElementById('constantResultSection').classList.add('visible');
+            if (!completedRelationships.constant) {
+                completedRelationships.constant = true;
+                updateProgress();
+            }
+        }
+
+        function resetConstant() {
+            sound.play('click');
+            resetExperimentState('constant');
+            notify('🔄 تم إعادة التجربة', 2000);
+        }
+
+        // =============== COMPLETION ===============
+        function completeAll() {
+            sound.play('complete');
+            document.querySelectorAll('.experiment-container').forEach(e => e.classList.remove('active'));
+            document.getElementById('relationshipSelection').style.display = 'none';
+            document.getElementById('completionCard').style.display = 'block';
+            createConfetti();
+            setTimeout(() => createConfetti(), 500);
+            setTimeout(() => createConfetti(), 1000);
+            notify('🏆 مبروك! أكملت جميع العلاقات!', 4000);
+        }
+
+        function restartAll() {
+            sound.play('click');
+            predictions = { direct: null, inverse: null, constant: null };
+            completedRelationships = { direct: false, inverse: false, constant: false };
+            experimentStarted = { direct: false, inverse: false, constant: false };
+            dataPoints = { direct: [], inverse: [], constant: [] };
+            selectedRelationship = null;
+
+            resetExperimentState('direct');
+            resetExperimentState('inverse');
+            resetExperimentState('constant');
+
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressText').textContent = '0/3';
+            document.getElementById('completionCard').style.display = 'none';
+            document.getElementById('relationshipSelection').style.display = 'block';
+            document.querySelectorAll('.relationship-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('startBtn').disabled = true;
+
+            notify('🔄 تم إعادة جميع التجارب!', 3000);
+        }
+
+        // =============== INIT ===============
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDirectDisplay(25);
+            updateInverseDisplay(50);
+            updateConstantDisplay(0);
+            notify('👋 مرحباً! اختر نوع العلاقة لتبدأ', 3500);
+        });
+    </script>
+
+</body>
+</html>

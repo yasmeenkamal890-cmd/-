@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجربة الاشتعال الكيميائي - Combustion Reaction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --fire: #ff6b35;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 15px;
+            padding-top: 100px;
+        }
+
+        /* Navigation Styles */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 1.8em;
+        }
+
+        .logo-text {
+            font-size: 1.2em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-back-btn {
+            padding: 8px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            background: linear-gradient(135deg, #fff, #fbbf24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 5px;
+            font-size: 0.95em;
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .progress-bar-container span {
+            color: white;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .progress-value {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--fire), #fbbf24);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), #cbd5e1);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        /* Info Section */
+        .info-section {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+        }
+
+        .info-section h4 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .info-section p {
+            font-size: 0.9em;
+            line-height: 1.7;
+        }
+
+        .info-section ul {
+            padding-right: 20px;
+            font-size: 0.9em;
+            line-height: 1.8;
+        }
+
+        /* Selection Boxes */
+        .selection-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .selection-box h4 {
+            color: white;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .options-grid.two-cols {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .option-btn {
+            padding: 15px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .option-btn.selected {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .option-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .option-icon {
+            font-size: 2em;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .option-label {
+            font-size: 0.85em;
+        }
+
+        /* Prediction Box */
+        .prediction-box {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pred-question {
+            color: white;
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .pred-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pred-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 10px;
+            font-size: 0.9em;
+            font-weight: 700;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            color: #1e293b;
+        }
+
+        .pred-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+        }
+
+        .pred-btn.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+        }
+
+        .pred-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 1.1em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--fire), #dc2626);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+        }
+
+        .start-btn:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(148, 163, 184, 0.1);
+            border: 1px solid rgba(203, 213, 225, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .info-box h4 {
+            color: var(--fire);
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .info-box p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.85em;
+            line-height: 1.6;
+        }
+
+        /* =============== EXPERIMENT AREA =============== */
+        .experiment-area {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.6) 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        /* Materials */
+        .material-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        /* Candle */
+        .candle {
+            position: relative;
+            width: 40px;
+            height: 120px;
+            display: none;
+        }
+
+        .candle.visible {
+            display: block;
+        }
+
+        .candle-body {
+            width: 40px;
+            height: 100px;
+            background: linear-gradient(90deg, #fef3c7, #fde68a, #fef3c7);
+            border-radius: 5px 5px 10px 10px;
+            position: absolute;
+            bottom: 0;
+            box-shadow: inset -5px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .candle-wick {
+            width: 4px;
+            height: 15px;
+            background: #1f2937;
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        /* Paper */
+        .paper {
+            position: relative;
+            width: 80px;
+            height: 100px;
+            display: none;
+        }
+
+        .paper.visible {
+            display: block;
+        }
+
+        .paper-body {
+            width: 80px;
+            height: 100px;
+            background: linear-gradient(135deg, #ffffff, #f3f4f6);
+            border-radius: 3px;
+            position: relative;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .paper-lines {
+            position: absolute;
+            top: 15px;
+            left: 10px;
+            right: 10px;
+        }
+
+        .paper-line {
+            height: 2px;
+            background: #d1d5db;
+            margin-bottom: 8px;
+            border-radius: 1px;
+        }
+
+        /* Alcohol */
+        .alcohol {
+            position: relative;
+            width: 60px;
+            height: 100px;
+            display: none;
+        }
+
+        .alcohol.visible {
+            display: block;
+        }
+
+        .alcohol-bottle {
+            width: 50px;
+            height: 80px;
+            background: linear-gradient(90deg, rgba(147, 197, 253, 0.3), rgba(59, 130, 246, 0.4), rgba(147, 197, 253, 0.3));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px 5px 15px 15px;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .alcohol-neck {
+            width: 20px;
+            height: 25px;
+            background: linear-gradient(90deg, rgba(147, 197, 253, 0.3), rgba(59, 130, 246, 0.4));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-bottom: none;
+            border-radius: 3px 3px 0 0;
+            position: absolute;
+            bottom: 78px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .alcohol-liquid {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            right: 5px;
+            height: 50px;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.6), rgba(37, 99, 235, 0.8));
+            border-radius: 0 0 12px 12px;
+        }
+
+        /* Fire/Flame */
+        .flame-container {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .flame-container.burning {
+            opacity: 1;
+        }
+
+        .flame {
+            position: relative;
+            width: 30px;
+            height: 60px;
+        }
+
+        .flame-outer {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 60px;
+            background: linear-gradient(180deg, transparent 0%, #ff6b35 30%, #ff8c00 60%, #ffd700 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: flicker 0.3s ease-in-out infinite alternate;
+        }
+
+        .flame-inner {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 35px;
+            background: linear-gradient(180deg, transparent 0%, #ffd700 40%, #fffacd 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: flicker 0.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% {
+                transform: translateX(-50%) scale(1) rotate(-2deg);
+            }
+
+            100% {
+                transform: translateX(-50%) scale(1.05) rotate(2deg);
+            }
+        }
+
+        /* Smoke */
+        .smoke-container {
+            position: absolute;
+            bottom: 160px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+        }
+
+        .smoke-container.active {
+            opacity: 1;
+        }
+
+        .smoke {
+            width: 20px;
+            height: 20px;
+            background: rgba(156, 163, 175, 0.6);
+            border-radius: 50%;
+            position: absolute;
+            animation: smokeRise 2s ease-out infinite;
+        }
+
+        .smoke:nth-child(2) {
+            animation-delay: 0.5s;
+            left: 10px;
+        }
+
+        .smoke:nth-child(3) {
+            animation-delay: 1s;
+            left: -10px;
+        }
+
+        @keyframes smokeRise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translateY(-100px) scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* Glass Cover (for no oxygen) */
+        .glass-cover {
+            position: absolute;
+            width: 120px;
+            height: 180px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-bottom: none;
+            border-radius: 20px 20px 0 0;
+            background: rgba(255, 255, 255, 0.05);
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .glass-cover.visible {
+            opacity: 1;
+        }
+
+        .glass-cover-label {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.7em;
+            white-space: nowrap;
+        }
+
+        /* Temperature Indicator */
+        .temp-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .temp-icon {
+            font-size: 2em;
+        }
+
+        .temp-value {
+            color: white;
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .temp-value.hot {
+            color: #ef4444;
+        }
+
+        /* Oxygen Indicator */
+        .oxygen-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .oxygen-icon {
+            font-size: 1.5em;
+        }
+
+        .oxygen-label {
+            color: white;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        .oxygen-label.present {
+            color: #10b981;
+        }
+
+        .oxygen-label.absent {
+            color: #ef4444;
+        }
+
+        /* Material Label */
+        .material-label {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 0.9em;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        /* Burnt effect */
+        .burnt .paper-body {
+            background: linear-gradient(135deg, #1f2937, #374151, #1f2937);
+            animation: burn 2s forwards;
+        }
+
+        .burnt .candle-body {
+            height: 60px;
+            transition: height 3s;
+        }
+
+        @keyframes burn {
+            0% {
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+
+            100% {
+                clip-path: polygon(20% 30%, 80% 20%, 90% 100%, 10% 100%);
+            }
+        }
+
+        /* Result Box */
+        .result-box {
+            width: 100%;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-box.visible {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box.correct {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            border: 2px solid var(--success);
+        }
+
+        .result-box.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.3));
+            border: 2px solid var(--danger);
+            animation: fadeIn 0.5s, shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-10px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(10px);
+            }
+        }
+
+        .result-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            color: white;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .result-desc {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+            font-size: 0.95em;
+        }
+
+        /* Explanation */
+        .explanation {
+            width: 100%;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(251, 191, 36, 0.15);
+            border: 2px solid var(--warning);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .explanation.visible {
+            display: block;
+            animation: fadeIn 0.5s 0.2s both;
+        }
+
+        .explanation h4 {
+            color: var(--warning);
+            margin-bottom: 8px;
+        }
+
+        .explanation p {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+
+        .equation-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .equation-box code {
+            color: #fbbf24;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .reset-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+            display: none;
+            background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+            color: white;
+        }
+
+        .reset-btn.visible {
+            display: inline-block;
+            animation: fadeIn 0.5s;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Completion Box */
+        .completion-box {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            border: 2px solid var(--success);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .completion-box.visible {
+            display: block;
+            animation: fadeIn 0.5s, celebrate 0.8s ease-out;
+        }
+
+        @keyframes celebrate {
+            0% {
+                transform: scale(0.8);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .completion-box .trophy {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .completion-box h3 {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .completion-box p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1em;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Sound Button */
+        .sound-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Glow effect for fire */
+        .fire-glow {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 107, 53, 0.3) 0%, transparent 70%);
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+
+        .fire-glow.active {
+            opacity: 1;
+            animation: glowPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                transform: translateX(-50%) scale(1);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: translateX(-50%) scale(1.1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🔬</span>
+                <span class="logo-text">مختبر العلوم</span>
+            </a>
+            <a href="index.html" class="nav-back-btn">
+                <span>➡️</span> العودة للرئيسية
+            </a>
+        </div>
+    </nav>
+
+    <div class="notification" id="notification"></div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+
+    <div class="container">
+        <header class="header">
+            <h1>🔥 تجربة الاشتعال الكيميائي</h1>
+            <p>Combustion Reaction - تفاعل الاحتراق</p>
+        </header>
+
+        <div class="progress-bar-container">
+            <span>📊 التجربة:</span>
+            <div class="progress-track">
+                <div class="progress-value" id="progressBar"></div>
+            </div>
+            <span id="progressText">0/1</span>
+        </div>
+
+        <div class="main-grid">
+            <!-- Left Panel -->
+            <div>
+                <div class="card">
+                    <div class="card-title">🎯 هدف التجربة</div>
+
+                    <div class="info-section">
+                        <p>التعرف على تفاعل الاشتعال الكيميائي وفهم كيفية احتراق بعض المواد في وجود الأكسجين، وما ينتج
+                            عن ذلك من حرارة وضوء.</p>
+                    </div>
+
+                    <!-- Material Selection -->
+                    <div class="selection-box">
+                        <h4>🧪 اختر المادة القابلة للاشتعال:</h4>
+                        <div class="options-grid">
+                            <button class="option-btn" id="btnCandle" onclick="selectMaterial('candle')">
+                                <span class="option-icon">🕯️</span>
+                                <span class="option-label">شمعة</span>
+                            </button>
+                            <button class="option-btn" id="btnPaper" onclick="selectMaterial('paper')">
+                                <span class="option-icon">📄</span>
+                                <span class="option-label">ورق</span>
+                            </button>
+                            <button class="option-btn" id="btnAlcohol" onclick="selectMaterial('alcohol')">
+                                <span class="option-icon">🧴</span>
+                                <span class="option-label">كحول</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Oxygen Selection -->
+                    <div class="selection-box">
+                        <h4>💨 توفر الأكسجين:</h4>
+                        <div class="options-grid two-cols">
+                            <button class="option-btn" id="btnOxygenYes" onclick="selectOxygen(true)">
+                                <span class="option-icon">✅</span>
+                                <span class="option-label">هواء موجود</span>
+                            </button>
+                            <button class="option-btn" id="btnOxygenNo" onclick="selectOxygen(false)">
+                                <span class="option-icon">🫙</span>
+                                <span class="option-label">لا يوجد أكسجين</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Prediction -->
+                    <div class="prediction-box">
+                        <p class="pred-question">❓ ماذا تتوقع أن يحدث عند محاولة إشعال المادة؟</p>
+                        <div class="pred-buttons">
+                            <button class="pred-btn" id="predFire" onclick="setPrediction('fire')">
+                                <span>🔥</span>
+                                يحدث لهب وحرارة
+                            </button>
+                            <button class="pred-btn" id="predCold" onclick="setPrediction('cold')">
+                                <span>❄️</span>
+                                تنخفض الحرارة
+                            </button>
+                            <button class="pred-btn" id="predNothing" onclick="setPrediction('nothing')">
+                                <span>⭕</span>
+                                لا يحدث شيء
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="start-btn" id="startBtn" onclick="startExperiment()" disabled>
+                        🔥 إشعال
+                    </button>
+
+                    <div class="info-box">
+                        <h4>💡 معلومة:</h4>
+                        <p>الاشتعال هو تفاعل كيميائي يحدث بين مادة قابلة للاحتراق وغاز الأكسجين، وينتج عنه حرارة وضوء
+                            ومواد جديدة مثل ثاني أكسيد الكربون.</p>
+                    </div>
+                </div>
+
+                <!-- Completion Card -->
+                <div class="card" id="completionCard" style="display: none;">
+                    <div class="completion-box visible">
+                        <div class="trophy">🏆</div>
+                        <h3>أحسنت! أكملت التجربة</h3>
+                        <p>تعلمت كيف يحدث تفاعل الاحتراق وأهمية الأكسجين في الاشتعال</p>
+                    </div>
+                    <button class="reset-btn visible" style="width: 100%; margin-top: 15px;"
+                        onclick="resetExperiment()">🔄 إعادة التجربة</button>
+                </div>
+            </div>
+
+            <!-- Right Panel - Experiment Area -->
+            <div class="card">
+                <div class="card-title">⚗️ منطقة التجربة</div>
+
+                <div class="experiment-area" id="experimentArea">
+                    <!-- Fire Glow -->
+                    <div class="fire-glow" id="fireGlow"></div>
+
+                    <!-- Oxygen Indicator -->
+                    <div class="oxygen-indicator">
+                        <div class="oxygen-icon">💨</div>
+                        <div class="oxygen-label present" id="oxygenLabel">O₂ موجود</div>
+                    </div>
+
+                    <!-- Temperature Indicator -->
+                    <div class="temp-indicator">
+                        <div class="temp-icon">🌡️</div>
+                        <div class="temp-value" id="tempValue">25°C</div>
+                    </div>
+
+                    <!-- Glass Cover -->
+                    <div class="glass-cover" id="glassCover">
+                        <div class="glass-cover-label">غطاء زجاجي</div>
+                    </div>
+
+                    <!-- Material Container -->
+                    <div class="material-container" id="materialContainer">
+                        <!-- Candle -->
+                        <div class="candle visible" id="candle">
+                            <div class="candle-wick"></div>
+                            <div class="candle-body"></div>
+                            <div class="flame-container" id="candleFlame">
+                                <div class="flame">
+                                    <div class="flame-outer"></div>
+                                    <div class="flame-inner"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paper -->
+                        <div class="paper" id="paper">
+                            <div class="paper-body">
+                                <div class="paper-lines">
+                                    <div class="paper-line"></div>
+                                    <div class="paper-line"></div>
+                                    <div class="paper-line"></div>
+                                    <div class="paper-line"></div>
+                                    <div class="paper-line"></div>
+                                </div>
+                            </div>
+                            <div class="flame-container" id="paperFlame">
+                                <div class="flame">
+                                    <div class="flame-outer"></div>
+                                    <div class="flame-inner"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alcohol -->
+                        <div class="alcohol" id="alcohol">
+                            <div class="alcohol-neck"></div>
+                            <div class="alcohol-bottle">
+                                <div class="alcohol-liquid"></div>
+                            </div>
+                            <div class="flame-container" id="alcoholFlame" style="bottom: 120%;">
+                                <div class="flame" style="width: 40px; height: 80px;">
+                                    <div class="flame-outer" style="width: 40px; height: 80px;"></div>
+                                    <div class="flame-inner" style="width: 20px; height: 45px;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Smoke -->
+                        <div class="smoke-container" id="smokeContainer">
+                            <div class="smoke"></div>
+                            <div class="smoke"></div>
+                            <div class="smoke"></div>
+                        </div>
+                    </div>
+
+                    <!-- Material Label -->
+                    <div class="material-label" id="materialLabel">🕯️ شمعة</div>
+                </div>
+
+                <!-- Result Box -->
+                <div class="result-box" id="resultBox">
+                    <div class="result-icon" id="resultIcon">🎉</div>
+                    <div class="result-title" id="resultTitle">النتيجة</div>
+                    <div class="result-desc" id="resultDesc">الوصف</div>
+                </div>
+
+                <!-- Explanation -->
+                <div class="explanation" id="explanationBox">
+                    <h4>💡 التفسير العلمي</h4>
+                    <p id="explanationText">
+                        الاشتعال هو تفاعل كيميائي يحدث بين مادة قابلة للاحتراق وغاز الأكسجين. عند توفر الأكسجين، تتفاعل
+                        المادة معه وينتج عن ذلك حرارة وضوء ومواد جديدة.
+                    </p>
+                    <div class="equation-box">
+                        <code>مادة قابلة للاحتراق + O₂ → حرارة + ضوء + CO₂ + H₂O</code>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="reset-btn" id="resetBtn" onclick="resetExperiment()">🔄 إعادة التجربة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============== SOUND ===============
+        class Sound {
+            constructor() { this.ctx = null; this.muted = false; }
+            init() {
+                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            play(type) {
+                if (this.muted) return;
+                this.init();
+                const c = this.ctx, t = c.currentTime;
+
+                if (type === 'click') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.value = 800; o.type = 'sine';
+                    g.gain.setValueAtTime(0.1, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.05);
+                    o.start(); o.stop(t + 0.05);
+                }
+                if (type === 'success') {
+                    [523, 659, 784, 1047].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.1);
+                        g.gain.linearRampToValueAtTime(0.2, t + i * 0.1 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.1 + 0.3);
+                        o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.3);
+                    });
+                }
+                if (type === 'error') {
+                    [400, 350, 300].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sawtooth';
+                        g.gain.setValueAtTime(0, t + i * 0.12);
+                        g.gain.linearRampToValueAtTime(0.1, t + i * 0.12 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.12 + 0.15);
+                        o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.15);
+                    });
+                }
+                if (type === 'fire') {
+                    // Crackling fire sound
+                    for (let i = 0; i < 10; i++) {
+                        setTimeout(() => {
+                            if (this.muted) return;
+                            const buf = c.createBuffer(1, c.sampleRate * 0.1, c.sampleRate);
+                            const d = buf.getChannelData(0);
+                            for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.exp(-j / (d.length * 0.3));
+                            const n = c.createBufferSource(); n.buffer = buf;
+                            const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1000 + Math.random() * 500;
+                            const g = c.createGain(); g.gain.setValueAtTime(0.08, c.currentTime);
+                            n.connect(f); f.connect(g); g.connect(c.destination); n.start();
+                        }, i * 200);
+                    }
+                }
+                if (type === 'ignite') {
+                    const o = c.createOscillator(), g = c.createGain();
+                    o.connect(g); g.connect(c.destination);
+                    o.frequency.setValueAtTime(200, t);
+                    o.frequency.exponentialRampToValueAtTime(800, t + 0.1);
+                    o.frequency.exponentialRampToValueAtTime(400, t + 0.3);
+                    o.type = 'sawtooth';
+                    g.gain.setValueAtTime(0.15, t);
+                    g.gain.linearRampToValueAtTime(0, t + 0.4);
+                    o.start(); o.stop(t + 0.4);
+                }
+                if (type === 'extinguish') {
+                    const buf = c.createBuffer(1, c.sampleRate * 0.3, c.sampleRate);
+                    const d = buf.getChannelData(0);
+                    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.2));
+                    const n = c.createBufferSource(); n.buffer = buf;
+                    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500;
+                    const g = c.createGain(); g.gain.setValueAtTime(0.1, t);
+                    n.connect(f); f.connect(g); g.connect(c.destination); n.start();
+                }
+                if (type === 'complete') {
+                    [523, 659, 784, 1047, 1319].forEach((f, i) => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        g.gain.setValueAtTime(0, t + i * 0.15);
+                        g.gain.linearRampToValueAtTime(0.25, t + i * 0.15 + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + i * 0.15 + 0.4);
+                        o.start(t + i * 0.15); o.stop(t + i * 0.15 + 0.4);
+                    });
+                }
+            }
+            toggle() { this.muted = !this.muted; return this.muted; }
+        }
+
+        const sound = new Sound();
+        function toggleSound() {
+            const muted = sound.toggle();
+            document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+            notify(muted ? '🔇 الصوت مغلق' : '🔊 الصوت مفعّل');
+        }
+
+        // =============== VARIABLES ===============
+        let selectedMaterial = 'candle';
+        let hasOxygen = true;
+        let prediction = null;
+        let experimentDone = false;
+        let busy = false;
+
+        // =============== NOTIFY ===============
+        function notify(msg, dur = 2500) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), dur);
+        }
+
+        // =============== CONFETTI ===============
+        function createConfetti() {
+            const colors = ['#ff6b35', '#fbbf24', '#ef4444', '#f59e0b', '#dc2626', '#ffffff'];
+            for (let i = 0; i < 50; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDelay = Math.random() * 1 + 's';
+                c.style.animationDuration = (2 + Math.random() * 2) + 's';
+                if (Math.random() > 0.5) c.style.borderRadius = '50%';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4000);
+            }
+        }
+
+        // =============== SELECT MATERIAL ===============
+        function selectMaterial(material) {
+            sound.play('click');
+            selectedMaterial = material;
+
+            // Update buttons
+            document.querySelectorAll('.selection-box:first-of-type .option-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('btn' + material.charAt(0).toUpperCase() + material.slice(1)).classList.add('selected');
+
+            // Update material display
+            document.getElementById('candle').classList.toggle('visible', material === 'candle');
+            document.getElementById('paper').classList.toggle('visible', material === 'paper');
+            document.getElementById('alcohol').classList.toggle('visible', material === 'alcohol');
+
+            // Update label
+            const labels = {
+                candle: '🕯️ شمعة',
+                paper: '📄 ورق',
+                alcohol: '🧴 كحول'
+            };
+            document.getElementById('materialLabel').textContent = labels[material];
+
+            checkReady();
+        }
+
+        // =============== SELECT OXYGEN ===============
+        function selectOxygen(oxygen) {
+            sound.play('click');
+            hasOxygen = oxygen;
+
+            // Update buttons
+            document.getElementById('btnOxygenYes').classList.toggle('selected', oxygen);
+            document.getElementById('btnOxygenNo').classList.toggle('selected', !oxygen);
+
+            // Update glass cover
+            document.getElementById('glassCover').classList.toggle('visible', !oxygen);
+
+            // Update oxygen indicator
+            const oxygenLabel = document.getElementById('oxygenLabel');
+            if (oxygen) {
+                oxygenLabel.textContent = 'O₂ موجود';
+                oxygenLabel.className = 'oxygen-label present';
+            } else {
+                oxygenLabel.textContent = 'O₂ غير موجود';
+                oxygenLabel.className = 'oxygen-label absent';
+            }
+
+            checkReady();
+        }
+
+        // =============== SET PREDICTION ===============
+        function setPrediction(pred) {
+            sound.play('click');
+            prediction = pred;
+
+            document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+            if (pred === 'fire') document.getElementById('predFire').classList.add('selected');
+            else if (pred === 'cold') document.getElementById('predCold').classList.add('selected');
+            else document.getElementById('predNothing').classList.add('selected');
+
+            checkReady();
+        }
+
+        // =============== CHECK READY ===============
+        function checkReady() {
+            const ready = selectedMaterial && prediction !== null;
+            document.getElementById('startBtn').disabled = !ready;
+        }
+
+        // =============== START EXPERIMENT ===============
+        function startExperiment() {
+            if (busy || prediction === null) return;
+            busy = true;
+            sound.play('click');
+
+            // Disable all inputs
+            document.getElementById('startBtn').disabled = true;
+            document.querySelectorAll('.option-btn, .pred-btn').forEach(b => b.disabled = true);
+
+            // Animate ignition attempt
+            setTimeout(() => {
+                if (hasOxygen) {
+                    // Fire starts
+                    sound.play('ignite');
+                    startFire();
+                } else {
+                    // No fire - no oxygen
+                    sound.play('extinguish');
+                    noFire();
+                }
+            }, 500);
+        }
+
+        // =============== START FIRE ===============
+        function startFire() {
+            const flameId = selectedMaterial + 'Flame';
+            const flame = document.getElementById(flameId);
+
+            // Show flame
+            flame.classList.add('burning');
+            document.getElementById('fireGlow').classList.add('active');
+            document.getElementById('smokeContainer').classList.add('active');
+
+            // Play fire sound
+            sound.play('fire');
+
+            // Animate temperature
+            animateTemperature(25, 200, 2000);
+
+            // If paper, show burning effect
+            if (selectedMaterial === 'paper') {
+                setTimeout(() => {
+                    document.getElementById('paper').classList.add('burnt');
+                }, 1000);
+            }
+
+            // Show result after animation
+            setTimeout(() => {
+                showResult(true);
+            }, 3000);
+        }
+
+        // =============== NO FIRE ===============
+        function noFire() {
+            // Brief flicker then nothing
+            const flameId = selectedMaterial + 'Flame';
+            const flame = document.getElementById(flameId);
+
+            // Quick flash
+            flame.classList.add('burning');
+            setTimeout(() => {
+                flame.classList.remove('burning');
+            }, 200);
+
+            // Show result
+            setTimeout(() => {
+                showResult(false);
+            }, 1500);
+        }
+
+        // =============== ANIMATE TEMPERATURE ===============
+        function animateTemperature(from, to, duration) {
+            const tempEl = document.getElementById('tempValue');
+            const startTime = Date.now();
+
+            function update() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const currentTemp = Math.round(from + (to - from) * progress);
+
+                tempEl.textContent = currentTemp + '°C';
+                tempEl.classList.toggle('hot', currentTemp > 50);
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            update();
+        }
+
+        // =============== SHOW RESULT ===============
+        function showResult(fireHappened) {
+            const resultBox = document.getElementById('resultBox');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDesc = document.getElementById('resultDesc');
+
+            // Determine if prediction was correct
+            let correct = false;
+            if (fireHappened && prediction === 'fire') correct = true;
+            if (!fireHappened && prediction === 'nothing') correct = true;
+
+            if (correct) {
+                resultBox.className = 'result-box visible correct';
+                resultIcon.textContent = '🎉';
+                resultTitle.textContent = 'إجابة صحيحة!';
+                if (fireHappened) {
+                    resultDesc.textContent = 'أحسنت! حدث الاشتعال لأن المادة القابلة للاحتراق تفاعلت مع الأكسجين الموجود في الهواء';
+                } else {
+                    resultDesc.textContent = 'أحسنت! لم يحدث اشتعال لأنه لا يوجد أكسجين للتفاعل مع المادة';
+                }
+                sound.play('success');
+                createConfetti();
+            } else {
+                resultBox.className = 'result-box visible wrong';
+                resultIcon.textContent = '❌';
+                resultTitle.textContent = 'إجابة خاطئة';
+                if (fireHappened) {
+                    resultDesc.textContent = 'حدث الاشتعال! الأكسجين موجود والمادة قابلة للاحتراق، لذلك تفاعلا وأنتجا حرارة وضوء';
+                } else {
+                    resultDesc.textContent = 'لم يحدث اشتعال لأنه لا يوجد أكسجين. الاحتراق يحتاج أكسجين للتفاعل';
+                }
+                sound.play('error');
+            }
+
+            // Update explanation based on result
+            const explanationText = document.getElementById('explanationText');
+            if (fireHappened) {
+                explanationText.innerHTML = `
+            <strong>الاشتعال هو تفاعل كيميائي</strong> يحدث بين مادة قابلة للاحتراق (${getMaterialName()}) وغاز الأكسجين.<br><br>
+            <strong>نواتج التفاعل:</strong><br>
+            • 🔥 <strong>حرارة</strong> - ارتفعت درجة الحرارة<br>
+            • 💡 <strong>ضوء</strong> - ظهر اللهب المضيء<br>
+            • 💨 <strong>غازات</strong> - ثاني أكسيد الكربون وبخار الماء
+        `;
+            } else {
+                explanationText.innerHTML = `
+            <strong>لم يحدث الاشتعال</strong> بسبب غياب الأكسجين.<br><br>
+            <strong>شروط الاشتعال (مثلث النار):</strong><br>
+            • 🧪 مادة قابلة للاحتراق (وقود) ✅<br>
+            • 💨 أكسجين ❌ <strong>غير متوفر</strong><br>
+            • 🔥 مصدر حرارة للإشعال ✅<br><br>
+            بدون الأكسجين، لا يمكن للتفاعل أن يحدث.
+        `;
+            }
+
+            document.getElementById('explanationBox').classList.add('visible');
+            document.getElementById('resetBtn').classList.add('visible');
+
+            // Update progress
+            if (!experimentDone) {
+                experimentDone = true;
+                document.getElementById('progressBar').style.width = '100%';
+                document.getElementById('progressText').textContent = '1/1';
+                document.getElementById('completionCard').style.display = 'block';
+
+                setTimeout(() => {
+                    sound.play('complete');
+                    createConfetti();
+                    notify('🏆 أحسنت! أكملت التجربة!', 4000);
+                }, 1000);
+            }
+
+            busy = false;
+        }
+
+        function getMaterialName() {
+            const names = {
+                candle: 'الشمعة',
+                paper: 'الورق',
+                alcohol: 'الكحول'
+            };
+            return names[selectedMaterial];
+        }
+
+        // =============== RESET EXPERIMENT ===============
+        function resetExperiment() {
+            sound.play('click');
+
+            // Reset variables
+            prediction = null;
+            busy = false;
+
+            // Reset buttons
+            document.querySelectorAll('.pred-btn').forEach(b => {
+                b.classList.remove('selected');
+                b.disabled = false;
+            });
+            document.querySelectorAll('.option-btn').forEach(b => b.disabled = false);
+            document.getElementById('startBtn').disabled = true;
+
+            // Reset flames
+            document.querySelectorAll('.flame-container').forEach(f => f.classList.remove('burning'));
+            document.getElementById('fireGlow').classList.remove('active');
+            document.getElementById('smokeContainer').classList.remove('active');
+
+            // Reset paper
+            document.getElementById('paper').classList.remove('burnt');
+
+            // Reset temperature
+            document.getElementById('tempValue').textContent = '25°C';
+            document.getElementById('tempValue').classList.remove('hot');
+
+            // Hide results
+            document.getElementById('resultBox').className = 'result-box';
+            document.getElementById('explanationBox').classList.remove('visible');
+            document.getElementById('resetBtn').classList.remove('visible');
+
+            // Reset progress if restarting completely
+            if (experimentDone) {
+                experimentDone = false;
+                document.getElementById('progressBar').style.width = '0%';
+                document.getElementById('progressText').textContent = '0/1';
+                document.getElementById('completionCard').style.display = 'none';
+            }
+
+            notify('🔄 تم إعادة التجربة! جرب مرة أخرى', 2500);
+        }
+
+        // =============== INIT ===============
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set default selections
+            selectMaterial('candle');
+            selectOxygen(true);
+
+            notify('👋 مرحباً! اختر المادة وتوقع ما سيحدث عند الإشعال 🔥', 4000);
+        });
+    </script>
+
+</body>
+
+</html>

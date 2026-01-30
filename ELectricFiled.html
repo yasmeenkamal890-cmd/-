@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجربة المجال المغناطيسي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-color: #ffffff;
+            --accent-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 30px;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon { font-size: 1.8em; }
+
+        .logo-text {
+            font-size: 1.3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-back-btn {
+            padding: 10px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .nav-back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, #a5b4fc, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+        }
+
+        /* Experiment Card */
+        .experiment-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .experiment-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(59, 130, 246, 0.2));
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .experiment-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .law-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ef4444, #3b82f6);
+        }
+
+        .experiment-body {
+            padding: 30px;
+        }
+
+        /* Simulation Area */
+        .simulation-area {
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a12 100%);
+            border-radius: 20px;
+            height: 550px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: 3px solid var(--glass-border);
+        }
+
+        /* Canvas for field lines */
+        .field-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* Aurora effect background */
+        .aurora-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(0, 255, 100, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(0, 100, 255, 0.1) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 1s;
+            z-index: 1;
+        }
+
+        .aurora-bg.active {
+            opacity: 1;
+        }
+
+        /* Interaction Hint */
+        .interaction-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px 40px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 100;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .interaction-hint.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .interaction-hint .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .interaction-hint p {
+            font-size: 1.1rem;
+            color: var(--warning-color);
+        }
+
+        /* Magnet */
+        .magnet {
+            position: absolute;
+            width: 160px;
+            height: 80px;
+            cursor: grab;
+            z-index: 50;
+            transition: filter 0.3s;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .magnet:hover {
+            filter: brightness(1.1);
+        }
+
+        .magnet:active {
+            cursor: grabbing;
+        }
+
+        .magnet-body {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(239, 68, 68, 0.3),
+                0 0 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .magnet-pole {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .magnet-pole.north {
+            background: linear-gradient(180deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+        }
+
+        .magnet-pole.south {
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
+        }
+
+        .magnet-pole::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            right: 10px;
+            height: 20px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.3), transparent);
+            border-radius: 10px;
+        }
+
+        .magnet-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+            white-space: nowrap;
+            background: rgba(0,0,0,0.6);
+            padding: 4px 12px;
+            border-radius: 10px;
+        }
+
+        .magnet-strength {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            color: var(--warning-color);
+            white-space: nowrap;
+            background: rgba(0,0,0,0.8);
+            padding: 5px 15px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        /* Compass */
+        .compass {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            z-index: 40;
+            cursor: grab;
+        }
+
+        .compass:active {
+            cursor: grabbing;
+        }
+
+        .compass-body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #d4af37, #aa8a2e);
+            border-radius: 50%;
+            border: 4px solid #8b7028;
+            box-shadow: 
+                0 5px 20px rgba(0,0,0,0.5),
+                inset 0 2px 10px rgba(255,255,255,0.3),
+                inset 0 -5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .compass-face {
+            width: 85%;
+            height: 85%;
+            background: linear-gradient(180deg, #f5f5dc, #e8e4c9);
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .compass-directions {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .compass-directions span {
+            position: absolute;
+        }
+
+        .compass-directions .dir-n { top: 5px; left: 50%; transform: translateX(-50%); color: #ef4444; }
+        .compass-directions .dir-s { bottom: 5px; left: 50%; transform: translateX(-50%); color: #3b82f6; }
+        .compass-directions .dir-e { right: 8px; top: 50%; transform: translateY(-50%); }
+        .compass-directions .dir-w { left: 8px; top: 50%; transform: translateY(-50%); }
+
+        .compass-needle {
+            width: 8px;
+            height: 60px;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .compass-needle::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-bottom: 30px solid #ef4444;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+        }
+
+        .compass-needle::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 30px solid #3b82f6;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+        }
+
+        .compass-center {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(145deg, #666, #333);
+            border-radius: 50%;
+            z-index: 5;
+        }
+
+        .compass-label {
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+            white-space: nowrap;
+            background: rgba(0,0,0,0.6);
+            padding: 3px 10px;
+            border-radius: 8px;
+        }
+
+        /* Info Displays */
+        .info-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            min-width: 200px;
+            z-index: 60;
+        }
+
+        .info-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--warning-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .info-value {
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        .status-display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            max-width: 280px;
+            z-index: 60;
+        }
+
+        .status-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .status-text .highlight {
+            color: var(--warning-color);
+            font-weight: 700;
+        }
+
+        /* Field Strength Legend */
+        .field-legend {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            padding: 15px 25px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 60;
+        }
+
+        .legend-title {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .legend-gradient {
+            width: 150px;
+            height: 15px;
+            background: linear-gradient(90deg, #3b82f6, #22c55e, #eab308, #f97316, #ef4444);
+            border-radius: 8px;
+        }
+
+        .legend-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.6);
+            margin-top: 5px;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .control-group {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .control-group h4 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instruction-text {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .instruction-text .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .instruction-text .step:last-child {
+            margin-bottom: 0;
+        }
+
+        .instruction-text .step-num {
+            background: var(--accent-color);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        /* Slider */
+        .slider-container {
+            margin-bottom: 18px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .slider-value {
+            background: var(--accent-color);
+            padding: 3px 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .custom-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            transition: transform 0.2s;
+        }
+
+        .custom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .custom-slider.strength-slider {
+            background: linear-gradient(90deg, #3b82f6, #ef4444);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 130px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .action-btn.success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .action-btn.warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+            color: white;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid var(--glass-border);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Observation Box */
+        .observation-box {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1));
+            border: 2px solid var(--warning-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .observation-box h4 {
+            color: var(--warning-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .observation-content {
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        .key-point {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.2);
+            padding: 3px 12px;
+            border-radius: 8px;
+            margin: 3px 0;
+        }
+
+        /* Learning Outcomes */
+        .learning-outcomes {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            border: 2px solid var(--success-color);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .learning-outcomes h4 {
+            color: var(--success-color);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .outcome-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+
+        .outcome-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .outcome-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .outcome-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Sound Button */
+        .sound-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--glass-border);
+            font-size: 1.4em;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            white-space: nowrap;
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+            .simulation-area {
+                height: 450px;
+            }
+            .magnet {
+                width: 120px;
+                height: 60px;
+            }
+            .compass {
+                width: 80px;
+                height: 80px;
+            }
+            .info-display, .status-display {
+                padding: 12px;
+                font-size: 0.8rem;
+            }
+            .field-legend {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="notification" id="notification"></div>
+    <button class="sound-btn" id="soundBtn">🔊</button>
+
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">🔬</span>
+                <span class="logo-text">مختبر العلوم</span>
+            </a>
+            <div class="nav-back-btn" onclick="goBack()">
+                <span>⬅️</span>
+                العودة للرئيسية
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <header class="page-header">
+            <h1>🧲 تجربة المجال المغناطيسي</h1>
+            <p>اكتشف خطوط المجال المغناطيسي وتأثيرها على البوصلة!</p>
+        </header>
+
+        <div class="experiment-card">
+            <div class="experiment-header">
+                <h2>
+                    <span class="law-badge">الكهرومغناطيسية</span>
+                    خطوط المجال المغناطيسي
+                </h2>
+                <p>المجال المغناطيسي يحيط بالمغناطيس وتتجه خطوطه من القطب الشمالي إلى القطب الجنوبي</p>
+            </div>
+
+            <div class="experiment-body">
+                <!-- Simulation Area -->
+                <div class="simulation-area" id="simulation">
+                    
+                    <!-- Aurora Background -->
+                    <div class="aurora-bg" id="auroraBg"></div>
+                    
+                    <!-- Canvas for field lines -->
+                    <canvas class="field-canvas" id="fieldCanvas"></canvas>
+
+                    <!-- Hint -->
+                    <div class="interaction-hint" id="hint">
+                        <div class="icon">🧲</div>
+                        <p>اسحب المغناطيس لترى خطوط المجال والبوصلة تتأثر!</p>
+                    </div>
+
+                    <!-- Magnet -->
+                    <div class="magnet" id="magnet">
+                        <div class="magnet-strength" id="magnetStrength">القوة: 100%</div>
+                        <div class="magnet-body">
+                            <div class="magnet-pole north">N</div>
+                            <div class="magnet-pole south">S</div>
+                        </div>
+                        <div class="magnet-label">المغناطيس</div>
+                    </div>
+
+                    <!-- Compass -->
+                    <div class="compass" id="compass" style="top: 120px; right: 150px;">
+                        <div class="compass-body">
+                            <div class="compass-face">
+                                <div class="compass-directions">
+                                    <span class="dir-n">N</span>
+                                    <span class="dir-s">S</span>
+                                    <span class="dir-e">E</span>
+                                    <span class="dir-w">W</span>
+                                </div>
+                                <div class="compass-needle" id="compassNeedle"></div>
+                                <div class="compass-center"></div>
+                            </div>
+                        </div>
+                        <div class="compass-label">البوصلة</div>
+                    </div>
+
+                    <!-- Status Display -->
+                    <div class="status-display">
+                        <div class="status-text" id="statusText">
+                            🧲 المغناطيس جاهز<br>
+                            <span class="highlight">اسحب المغناطيس لرؤية المجال!</span>
+                        </div>
+                    </div>
+
+                    <!-- Info Display -->
+                    <div class="info-display">
+                        <div class="info-title">📊 معلومات المجال</div>
+                        <div class="info-row">
+                            <span class="info-label">قوة المغناطيس:</span>
+                            <span class="info-value" id="strengthValue">100%</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">عدد الخطوط:</span>
+                            <span class="info-value" id="linesCount">24</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">اتجاه البوصلة:</span>
+                            <span class="info-value" id="compassDirection">0°</span>
+                        </div>
+                    </div>
+
+                    <!-- Field Legend -->
+                    <div class="field-legend">
+                        <span class="legend-title">شدة المجال:</span>
+                        <div>
+                            <div class="legend-gradient"></div>
+                            <div class="legend-labels">
+                                <span>ضعيف</span>
+                                <span>قوي</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <h4>📋 التعليمات</h4>
+                        <div class="instruction-text">
+                            <div class="step">
+                                <span class="step-num">1</span>
+                                <span>اسحب المغناطيس لترى خطوط المجال المغناطيسي</span>
+                            </div>
+                            <div class="step">
+                                <span class="step-num">2</span>
+                                <span>لاحظ كيف تتغير البوصلة حسب موقع المغناطيس</span>
+                            </div>
+                            <div class="step">
+                                <span class="step-num">3</span>
+                                <span>غيّر قوة المغناطيس ولاحظ تغير الخطوط والألوان</span>
+                            </div>
+                            <div class="step">
+                                <span class="step-num">4</span>
+                                <span>حرّك البوصلة وراقب تأثرها بالمجال</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h4>⚙️ التحكم</h4>
+                        
+                        <div class="slider-container">
+                            <div class="slider-header">
+                                <span>🧲 قوة المغناطيس</span>
+                                <span class="slider-value" id="strengthSliderValue">100%</span>
+                            </div>
+                            <input type="range" class="custom-slider strength-slider" id="strengthSlider" 
+                                   min="20" max="100" value="100" oninput="updateStrength()">
+                        </div>
+
+                        <div class="slider-container">
+                            <div class="slider-header">
+                                <span>📏 كثافة الخطوط</span>
+                                <span class="slider-value" id="densitySliderValue">24</span>
+                            </div>
+                            <input type="range" class="custom-slider" id="densitySlider" 
+                                   min="12" max="48" value="24" oninput="updateDensity()">
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="action-btn warning" id="animateBtn" onclick="toggleAnimation()">
+                                ▶️ تحريك الخطوط
+                            </button>
+                            <button class="action-btn secondary" onclick="resetExperiment()">
+                                🔄 إعادة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observation -->
+                <div class="observation-box">
+                    <h4>🔍 ماذا تلاحظ؟</h4>
+                    <div class="observation-content" id="observationContent">
+                        <span class="key-point">خطوط المجال المغناطيسي</span><br>
+                        • تخرج من القطب الشمالي (N) الأحمر<br>
+                        • تدخل في القطب الجنوبي (S) الأزرق<br>
+                        • كلما اقتربت من المغناطيس، زادت كثافة الخطوط وقوة اللون
+                    </div>
+                </div>
+
+                <!-- Learning Outcomes -->
+                <div class="learning-outcomes">
+                    <h4>🎓 النتيجة التعليمية</h4>
+                    <div class="outcome-item">
+                        <span class="outcome-icon">1️⃣</span>
+                        <span class="outcome-text"><strong>خطوط المجال:</strong> تمثل اتجاه وشدة المجال المغناطيسي حول المغناطيس</span>
+                    </div>
+                    <div class="outcome-item">
+                        <span class="outcome-icon">2️⃣</span>
+                        <span class="outcome-text"><strong>الاتجاه:</strong> تخرج من القطب الشمالي وتدخل في القطب الجنوبي</span>
+                    </div>
+                    <div class="outcome-item">
+                        <span class="outcome-icon">3️⃣</span>
+                        <span class="outcome-text"><strong>البوصلة:</strong> إبرتها تتجه دائماً مع خطوط المجال المغناطيسي</span>
+                    </div>
+                    <div class="outcome-item">
+                        <span class="outcome-icon">4️⃣</span>
+                        <span class="outcome-text"><strong>الشدة:</strong> تزداد قوة المجال كلما اقتربنا من المغناطيس</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // Sound System
+        // ========================================
+        class SoundSystem {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+
+            play(type) {
+                if (this.muted) return;
+                this.init();
+                const c = this.ctx, t = c.currentTime;
+
+                const sounds = {
+                    click: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = 600; o.type = 'sine';
+                        g.gain.setValueAtTime(0.08, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+                        o.start(t); o.stop(t + 0.1);
+                    },
+                    drag: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = 150 + Math.random() * 100;
+                        o.type = 'sine';
+                        g.gain.setValueAtTime(0.03, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+                        o.start(t); o.stop(t + 0.05);
+                    },
+                    magnetic: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.setValueAtTime(100, t);
+                        o.frequency.exponentialRampToValueAtTime(300, t + 0.2);
+                        o.type = 'sine';
+                        g.gain.setValueAtTime(0.1, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+                        o.start(t); o.stop(t + 0.3);
+                    },
+                    compass: () => {
+                        const o = c.createOscillator(), g = c.createGain();
+                        o.connect(g); g.connect(c.destination);
+                        o.frequency.value = 800;
+                        o.type = 'sine';
+                        g.gain.setValueAtTime(0.05, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+                        o.start(t); o.stop(t + 0.1);
+                    }
+                };
+
+                if (sounds[type]) sounds[type]();
+            }
+
+            toggle() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+        }
+
+        const sound = new SoundSystem();
+
+        // ========================================
+        // State
+        // ========================================
+        const state = {
+            magnet: {
+                x: 0,
+                y: 0,
+                strength: 100,
+                isDragging: false
+            },
+            compass: {
+                x: 0,
+                y: 0,
+                angle: 0,
+                isDragging: false
+            },
+            fieldLines: 24,
+            isAnimating: false,
+            animationOffset: 0,
+            hasInteracted: false
+        };
+
+        let animationId = null;
+        let canvas, ctx;
+
+        // ========================================
+        // Utility Functions
+        // ========================================
+        function notify(msg, duration = 2500) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), duration);
+        }
+
+        function getSimRect() {
+            return document.getElementById('simulation').getBoundingClientRect();
+        }
+
+        // ========================================
+        // Canvas Setup
+        // ========================================
+        function setupCanvas() {
+            canvas = document.getElementById('fieldCanvas');
+            const sim = document.getElementById('simulation');
+            canvas.width = sim.offsetWidth;
+            canvas.height = sim.offsetHeight;
+            ctx = canvas.getContext('2d');
+        }
+
+        // ========================================
+        // Magnetic Field Calculation
+        // ========================================
+        function calculateFieldAt(x, y, magnetX, magnetY, strength) {
+            // North pole position (left side of magnet)
+            const northX = magnetX - 40;
+            const northY = magnetY;
+            
+            // South pole position (right side of magnet)
+            const southX = magnetX + 40;
+            const southY = magnetY;
+            
+            // Distance from each pole
+            const dNorth = Math.sqrt((x - northX) ** 2 + (y - northY) ** 2) || 1;
+            const dSouth = Math.sqrt((x - southX) ** 2 + (y - southY) ** 2) || 1;
+            
+            // Field contribution from each pole (inverse square law)
+            const strengthFactor = strength / 100;
+            const kNorth = (5000 * strengthFactor) / (dNorth ** 2);
+            const kSouth = (5000 * strengthFactor) / (dSouth ** 2);
+            
+            // Field direction (away from north, toward south)
+            const BxNorth = kNorth * (x - northX) / dNorth;
+            const ByNorth = kNorth * (y - northY) / dNorth;
+            
+            const BxSouth = -kSouth * (x - southX) / dSouth;
+            const BySouth = -kSouth * (y - southY) / dSouth;
+            
+            // Total field
+            const Bx = BxNorth + BxSouth;
+            const By = ByNorth + BySouth;
+            
+            const magnitude = Math.sqrt(Bx ** 2 + By ** 2);
+            
+            return { Bx, By, magnitude };
+        }
+
+        // ========================================
+        // Draw Field Lines
+        // ========================================
+        function drawFieldLines() {
+            if (!ctx) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const magnet = document.getElementById('magnet');
+            const magnetRect = magnet.getBoundingClientRect();
+            const simRect = getSimRect();
+            
+            const magnetX = magnetRect.left - simRect.left + magnetRect.width / 2;
+            const magnetY = magnetRect.top - simRect.top + magnetRect.height / 2;
+            
+            const strength = state.magnet.strength;
+            const numLines = state.fieldLines;
+            
+            // Draw field lines starting from north pole
+            for (let i = 0; i < numLines; i++) {
+                const angle = (i / numLines) * Math.PI * 2;
+                const startRadius = 50;
+                
+                // Start point near north pole
+                let x = magnetX - 40 + Math.cos(angle) * startRadius;
+                let y = magnetY + Math.sin(angle) * startRadius;
+                
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                
+                // Trace field line
+                const steps = 150;
+                const stepSize = 5;
+                
+                for (let j = 0; j < steps; j++) {
+                    const field = calculateFieldAt(x, y, magnetX, magnetY, strength);
+                    
+                    if (field.magnitude < 0.1) break;
+                    
+                    // Normalize and step
+                    const nx = field.Bx / field.magnitude;
+                    const ny = field.By / field.magnitude;
+                    
+                    x += nx * stepSize;
+                    y += ny * stepSize;
+                    
+                    // Check bounds
+                    if (x < 0 || x > canvas.width || y < 0 || y > canvas.height) break;
+                    
+                    // Check if reached south pole
+                    const distToSouth = Math.sqrt((x - (magnetX + 40)) ** 2 + (y - magnetY) ** 2);
+                    if (distToSouth < 30) break;
+                    
+                    // Color based on field strength
+                    const colorIntensity = Math.min(1, field.magnitude / 5);
+                    const hue = 200 - colorIntensity * 200; // Blue to Red
+                    
+                    ctx.lineTo(x, y);
+                }
+                
+                // Gradient stroke
+                const gradient = ctx.createLinearGradient(
+                    magnetX - 40, magnetY,
+                    magnetX + 40, magnetY
+                );
+                gradient.addColorStop(0, `hsla(0, 100%, 60%, ${0.3 + strength/200})`);
+                gradient.addColorStop(0.5, `hsla(60, 100%, 50%, ${0.3 + strength/200})`);
+                gradient.addColorStop(1, `hsla(220, 100%, 60%, ${0.3 + strength/200})`);
+                
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
+            
+            // Draw animated particles if animating
+            if (state.isAnimating) {
+                drawAnimatedParticles(magnetX, magnetY, strength);
+            }
+        }
+
+        // ========================================
+        // Animated Particles on Field Lines
+        // ========================================
+        function drawAnimatedParticles(magnetX, magnetY, strength) {
+            const numParticles = 20;
+            const time = state.animationOffset;
+            
+            for (let i = 0; i < numParticles; i++) {
+                const angle = (i / numParticles) * Math.PI * 2;
+                const progress = ((time / 50) + i / numParticles) % 1;
+                
+                // Start from north pole
+                let x = magnetX - 40 + Math.cos(angle) * 50;
+                let y = magnetY + Math.sin(angle) * 50;
+                
+                // Move along field line based on progress
+                const steps = Math.floor(progress * 100);
+                for (let j = 0; j < steps; j++) {
+                    const field = calculateFieldAt(x, y, magnetX, magnetY, strength);
+                    if (field.magnitude < 0.1) break;
+                    
+                    const nx = field.Bx / field.magnitude;
+                    const ny = field.By / field.magnitude;
+                    x += nx * 5;
+                    y += ny * 5;
+                }
+                
+                // Draw particle
+                const glow = ctx.createRadialGradient(x, y, 0, x, y, 8);
+                glow.addColorStop(0, 'rgba(255, 255, 100, 0.9)');
+                glow.addColorStop(0.5, 'rgba(255, 200, 50, 0.5)');
+                glow.addColorStop(1, 'rgba(255, 150, 0, 0)');
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fillStyle = glow;
+                ctx.fill();
+            }
+        }
+
+        // ========================================
+        // Update Compass
+        // ========================================
+        function updateCompass() {
+            const compass = document.getElementById('compass');
+            const needle = document.getElementById('compassNeedle');
+            const magnet = document.getElementById('magnet');
+            
+            const compassRect = compass.getBoundingClientRect();
+            const magnetRect = magnet.getBoundingClientRect();
+            const simRect = getSimRect();
+            
+            const compassX = compassRect.left - simRect.left + compassRect.width / 2;
+            const compassY = compassRect.top - simRect.top + compassRect.height / 2;
+            const magnetX = magnetRect.left - simRect.left + magnetRect.width / 2;
+            const magnetY = magnetRect.top - simRect.top + magnetRect.height / 2;
+            
+            // Calculate field at compass position
+            const field = calculateFieldAt(compassX, compassY, magnetX, magnetY, state.magnet.strength);
+            
+            // Calculate angle
+            let angle = Math.atan2(field.By, field.Bx) * (180 / Math.PI);
+            
+            // Adjust for compass orientation (needle points along field)
+            angle += 90;
+            
+            state.compass.angle = angle;
+            needle.style.transform = `rotate(${angle}deg)`;
+            
+            document.getElementById('compassDirection').textContent = Math.round(angle % 360) + '°';
+            
+            sound.play('compass');
+        }
+
+        // ========================================
+        // Magnet Dragging
+        // ========================================
+        function setupMagnetDragging() {
+            const magnet = document.getElementById('magnet');
+            const sim = document.getElementById('simulation');
+            
+            let offsetX = 0, offsetY = 0;
+
+            function startDrag(e) {
+                e.preventDefault();
+                state.magnet.isDragging = true;
+                
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const rect = magnet.getBoundingClientRect();
+                
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+                
+                magnet.style.cursor = 'grabbing';
+                magnet.style.zIndex = '100';
+                
+                document.getElementById('hint').classList.add('hidden');
+                document.getElementById('auroraBg').classList.add('active');
+                
+                if (!state.hasInteracted) {
+                    state.hasInteracted = true;
+                    notify('🧲 رائع! لاحظ خطوط المجال المغناطيسي!');
+                }
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('touchmove', drag, { passive: false });
+                document.addEventListener('mouseup', endDrag);
+                document.addEventListener('touchend', endDrag);
+            }
+
+            function drag(e) {
+                if (!state.magnet.isDragging) return;
+                e.preventDefault();
+                
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const simRect = sim.getBoundingClientRect();
+                
+                let newX = clientX - simRect.left - offsetX;
+                let newY = clientY - simRect.top - offsetY;
+                
+                // Boundaries
+                const magnetWidth = magnet.offsetWidth;
+                const magnetHeight = magnet.offsetHeight;
+                
+                newX = Math.max(10, Math.min(simRect.width - magnetWidth - 10, newX));
+                newY = Math.max(50, Math.min(simRect.height - magnetHeight - 50, newY));
+                
+                magnet.style.left = newX + 'px';
+                magnet.style.top = newY + 'px';
+                magnet.style.transform = 'none';
+                
+                state.magnet.x = newX;
+                state.magnet.y = newY;
+                
+                drawFieldLines();
+                updateCompass();
+                updateObservation();
+                
+                sound.play('drag');
+            }
+
+            function endDrag() {
+                state.magnet.isDragging = false;
+                magnet.style.cursor = 'grab';
+                magnet.style.zIndex = '50';
+                
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('mouseup', endDrag);
+                document.removeEventListener('touchend', endDrag);
+                
+                sound.play('magnetic');
+            }
+
+            magnet.addEventListener('mousedown', startDrag);
+            magnet.addEventListener('touchstart', startDrag, { passive: false });
+        }
+
+        // ========================================
+        // Compass Dragging
+        // ========================================
+        function setupCompassDragging() {
+            const compass = document.getElementById('compass');
+            const sim = document.getElementById('simulation');
+            
+            let offsetX = 0, offsetY = 0;
+
+            function startDrag(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                state.compass.isDragging = true;
+                
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const rect = compass.getBoundingClientRect();
+                
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+                
+                compass.style.cursor = 'grabbing';
+                compass.style.zIndex = '100';
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('touchmove', drag, { passive: false });
+                document.addEventListener('mouseup', endDrag);
+                document.addEventListener('touchend', endDrag);
+            }
+
+            function drag(e) {
+                if (!state.compass.isDragging) return;
+                e.preventDefault();
+                
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const simRect = sim.getBoundingClientRect();
+                
+                let newX = clientX - simRect.left - offsetX;
+                let newY = clientY - simRect.top - offsetY;
+                
+                // Boundaries
+                const compassSize = compass.offsetWidth;
+                
+                newX = Math.max(10, Math.min(simRect.width - compassSize - 10, newX));
+                newY = Math.max(50, Math.min(simRect.height - compassSize - 50, newY));
+                
+                compass.style.left = newX + 'px';
+                compass.style.top = newY + 'px';
+                compass.style.right = 'auto';
+                
+                state.compass.x = newX;
+                state.compass.y = newY;
+                
+                updateCompass();
+                
+                sound.play('drag');
+            }
+
+            function endDrag() {
+                state.compass.isDragging = false;
+                compass.style.cursor = 'grab';
+                compass.style.zIndex = '40';
+                
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('mouseup', endDrag);
+                document.removeEventListener('touchend', endDrag);
+            }
+
+            compass.addEventListener('mousedown', startDrag);
+            compass.addEventListener('touchstart', startDrag, { passive: false });
+        }
+
+        // ========================================
+        // Controls
+        // ========================================
+        function updateStrength() {
+            const strength = parseInt(document.getElementById('strengthSlider').value);
+            state.magnet.strength = strength;
+            
+            document.getElementById('strengthSliderValue').textContent = strength + '%';
+            document.getElementById('strengthValue').textContent = strength + '%';
+            document.getElementById('magnetStrength').textContent = 'القوة: ' + strength + '%';
+            
+            drawFieldLines();
+            updateCompass();
+            updateObservation();
+            
+            sound.play('click');
+        }
+
+        function updateDensity() {
+            const density = parseInt(document.getElementById('densitySlider').value);
+            state.fieldLines = density;
+            
+            document.getElementById('densitySliderValue').textContent = density;
+            document.getElementById('linesCount').textContent = density;
+            
+            drawFieldLines();
+            
+            sound.play('click');
+        }
+
+        function toggleAnimation() {
+            state.isAnimating = !state.isAnimating;
+            const btn = document.getElementById('animateBtn');
+            
+            if (state.isAnimating) {
+                btn.innerHTML = '⏸️ إيقاف الحركة';
+                btn.classList.remove('warning');
+                btn.classList.add('secondary');
+                animate();
+                notify('⚡ تم تشغيل حركة الجسيمات!');
+            } else {
+                btn.innerHTML = '▶️ تحريك الخطوط';
+                btn.classList.add('warning');
+                btn.classList.remove('secondary');
+                cancelAnimationFrame(animationId);
+                drawFieldLines();
+                notify('⏸️ تم إيقاف الحركة');
+            }
+            
+            sound.play('click');
+        }
+
+        function animate() {
+            if (!state.isAnimating) return;
+            
+            state.animationOffset += 2;
+            drawFieldLines();
+            
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // ========================================
+        // Update Observation Text
+        // ========================================
+        function updateObservation() {
+            const strength = state.magnet.strength;
+            let text = '';
+            
+            if (strength >= 80) {
+                text = `
+                    <span class="key-point">مجال مغناطيسي قوي! 💪</span><br>
+                    • الخطوط كثيفة جداً حول الأقطاب<br>
+                    • الألوان الحمراء تدل على شدة المجال<br>
+                    • البوصلة تتأثر بشكل واضح
+                `;
+            } else if (strength >= 50) {
+                text = `
+                    <span class="key-point">مجال مغناطيسي متوسط ⚡</span><br>
+                    • الخطوط تظهر بشكل واضح<br>
+                    • الألوان تتدرج من الأحمر للأزرق<br>
+                    • البوصلة تتبع اتجاه المجال
+                `;
+            } else {
+                text = `
+                    <span class="key-point">مجال مغناطيسي ضعيف 🔋</span><br>
+                    • الخطوط أقل كثافة<br>
+                    • الألوان تميل للأزرق (ضعيفة)<br>
+                    • تأثير أقل على البوصلة
+                `;
+            }
+            
+            document.getElementById('observationContent').innerHTML = text;
+        }
+
+        // ========================================
+        // Reset
+        // ========================================
+        function resetExperiment() {
+            sound.play('click');
+            
+            // Stop animation
+            state.isAnimating = false;
+            cancelAnimationFrame(animationId);
+            document.getElementById('animateBtn').innerHTML = '▶️ تحريك الخطوط';
+            document.getElementById('animateBtn').classList.add('warning');
+            document.getElementById('animateBtn').classList.remove('secondary');
+            
+            // Reset state
+            state.magnet.strength = 100;
+            state.fieldLines = 24;
+            state.hasInteracted = false;
+            
+            // Reset magnet position
+            const magnet = document.getElementById('magnet');
+            magnet.style.left = '50%';
+            magnet.style.top = '50%';
+            magnet.style.transform = 'translate(-50%, -50%)';
+            
+            // Reset compass position
+            const compass = document.getElementById('compass');
+            compass.style.top = '120px';
+            compass.style.right = '150px';
+            compass.style.left = 'auto';
+            
+            // Reset sliders
+            document.getElementById('strengthSlider').value = 100;
+            document.getElementById('strengthSliderValue').textContent = '100%';
+            document.getElementById('strengthValue').textContent = '100%';
+            document.getElementById('magnetStrength').textContent = 'القوة: 100%';
+            
+            document.getElementById('densitySlider').value = 24;
+            document.getElementById('densitySliderValue').textContent = '24';
+            document.getElementById('linesCount').textContent = '24';
+            
+            // Reset UI
+            document.getElementById('hint').classList.remove('hidden');
+            document.getElementById('auroraBg').classList.remove('active');
+            
+            document.getElementById('statusText').innerHTML = `
+                🧲 المغناطيس جاهز<br>
+                <span class="highlight">اسحب المغناطيس لرؤية المجال!</span>
+            `;
+            
+            document.getElementById('observationContent').innerHTML = `
+                <span class="key-point">خطوط المجال المغناطيسي</span><br>
+                • تخرج من القطب الشمالي (N) الأحمر<br>
+                • تدخل في القطب الجنوبي (S) الأزرق<br>
+                • كلما اقتربت من المغناطيس، زادت كثافة الخطوط وقوة اللون
+            `;
+            
+                        // Redraw
+            setTimeout(() => {
+                setupCanvas();
+                drawFieldLines();
+                updateCompass();
+            }, 100);
+            
+            notify('🔄 تم إعادة التجربة!');
+        }
+
+        function goBack() {
+            sound.play('click');
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                notify('👋 شكراً لاستخدام المختبر!');
+            }
+        }
+
+        // ========================================
+        // Window Resize Handler
+        // ========================================
+        function handleResize() {
+            clearTimeout(window.resizeTimeout);
+            window.resizeTimeout = setTimeout(() => {
+                setupCanvas();
+                drawFieldLines();
+                updateCompass();
+            }, 100);
+        }
+
+        // ========================================
+        // Initialize
+        // ========================================
+        function init() {
+            // Setup canvas
+            setupCanvas();
+            
+            // Setup dragging
+            setupMagnetDragging();
+            setupCompassDragging();
+            
+            // Initial draw
+            setTimeout(() => {
+                drawFieldLines();
+                updateCompass();
+            }, 100);
+            
+            // Event listeners
+            document.getElementById('soundBtn').addEventListener('click', () => {
+                const muted = sound.toggle();
+                document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+                notify(muted ? '🔇 الصوت مغلق' : '🔊 الصوت مفعّل');
+            });
+            
+            window.addEventListener('resize', handleResize);
+            
+            // Welcome message
+            setTimeout(() => {
+                notify('👋 مرحباً! اسحب المغناطيس لاستكشاف المجال المغناطيسي!', 4000);
+            }, 500);
+        }
+
+        // Start when DOM is ready
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
